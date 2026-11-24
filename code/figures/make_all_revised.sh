@@ -1,6 +1,7 @@
 #!/bin/bash
-# Regenerate the figures and tables of the revised paper (main-text Figs. 1-6, Tables II-IV, and
-# the supplementary figures and tables of E15-E29) from the result files in results/.
+# Regenerate the figures and tables of the revised paper from the result files in results/:
+# main-text Figs. 1-5 (fig6_task.py writes the task figure as fig5.pdf), Tables II-IV, and the
+# supplementary figures S1, S2, S4-S7 and tables of E15-E29.
 #   bash code/figures/make_all_revised.sh
 # Run from any directory. Vector PDFs go to build/fig/, LaTeX tables to build/tables/ at the
 # repository root (SNN29_ROOT overrides the root; SNN29_PNG=<dir> also writes PNG previews).
@@ -14,9 +15,10 @@ for z in results/*.csv.gz results/*/*.csv.gz; do
   [ -f "$z" ] && [ ! -f "${z%.gz}" ] && gunzip -k "$z"
 done
 cd code/figures
-for s in fig1_overview fig2_plane fig3_width fig4_ladder fig5_path fig6_task \
-         figS_position figS_reachable \
-         tables_main supp_tables_s3_s7 supp_tables_s5 supp_tables_s8 supp_table_s7_conformal; do
+for s in fig1_overview fig2_plane fig3_width fig4_ladder fig6_task \
+         figS_reachable figS_position figS_position_extra \
+         tables_main supp_tables_s3_s7 supp_tables_s5 supp_table_s5_placement supp_tables_s8 \
+         supp_table_s7_conformal supp_table_s7_pool; do
   echo "== $s"
   $PY $s.py
 done

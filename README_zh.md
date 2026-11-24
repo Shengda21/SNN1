@@ -9,9 +9,9 @@
 | 路径 | 内容 |
 |---|---|
 | `code/` | 训练、分析、仿真和作图代码。`code/README_zh.md` 列出每个实验（锁定协议的 E00–E14 与新分析的 E15–E29）对应的脚本与结果文件、随机种子和运行顺序。 |
-| `code/figures/` | 表与图的生成脚本，分两组：`make_all.sh` 对应锁定协议（E00–E14），`make_all_revised.sh` 对应新分析（图 1–6、表 II–IV，以及 E15–E29 的补充图表）。 |
+| `code/figures/` | 表与图的生成脚本，分两组：`make_all.sh` 对应锁定协议（E00–E14），`make_all_revised.sh` 对应新分析（图 1–5、表 II–IV，以及 E15–E29 的补充图表）。 |
 | `results/` | 每张表、每幅图背后的结果文件：`results/sarcos/` 与 `results/sim/` 对应两个平台，`results/runtime/` 对应时延测量。`results/results_manifest.csv` 把论文正文中的每个数值对应到其来源文件、列、选取条件和校验标记；`results/results_manifest_locked_runs.csv` 对锁定协议的运行做同样的对应；`results/e15_width_*` 汇总两个平台上的宽度扫描；`results/summary_all_results.txt` 是锁定协议结果文件的纯文本汇总。较大的表以 `.csv.gz` 存放。 |
-| `runs_frozen/` | 每个训练成员的 `config.json` 与 `history.json`（超参数、所选宽度、轮数、墙钟时间、开发集误差、各层脉冲数、训练曲线），冻结的开发阶段决策 `frozen_sarcos.json` 与 `frozen_sim.json`，仿真检查 `e00_checks.json`，以及 SARCOS 的划分清单。宽度、位置和噪声注入实验（E16–E18）的成员是 `runs_frozen/sarcos/` 与 `runs_frozen/sim/` 中的 `w16*`、`w17*`、`w18*` 目录。 |
+| `runs_frozen/` | 每个训练成员的 `config.json` 与 `history.json`（超参数、所选宽度、轮数、墙钟时间、开发集误差、各层脉冲数、训练曲线），冻结的开发阶段决策 `frozen_sarcos.json` 与 `frozen_sim.json`，仿真检查 `e00_checks.json`，以及 SARCOS 的划分清单。宽度、位置和噪声注入实验（E16–E18）的成员是 `runs_frozen/sarcos/` 与 `runs_frozen/sim/` 中的 `w16*`、`w17*`、`w18*` 目录；直通估计器分层放置消融（E19）的成员是 `w19*` 目录。 |
 | `prereg/` | `hypotheses.md`，假设及其判据的预注册。 |
 
 ## Release 附件
@@ -26,11 +26,13 @@
 
 E15–E29 的脚本从 `runs25/` 读取这些成员。E00–E14 的 Python 脚本通过 `--runs` 指定目录；它们的启动脚本（`launch_*.sh`、`post_*.sh`）使用 `runs/`，重新训练的结果也写入该目录。
 
-E16–E18 新成员的权重未随附。它们的配置和训练历史在 `runs_frozen/` 中，可用相同的种子（相同的初始化和批次顺序）由 `code/e16_tasks.py` 与 `code/e16_train.py` 重新训练。在 `code/` 下执行，要求发布的成员已放在 `runs25/`，数据已按下文准备好：
+E16–E19 新成员的权重未随附。它们的配置和训练历史在 `runs_frozen/` 中，可用相同的种子（相同的初始化和批次顺序）由 `code/e16_tasks.py`（E16–E18）、`code/e19_tasks.py`（E19）与 `code/e16_train.py` 重新训练。在 `code/` 下执行，要求发布的成员已放在 `runs25/`，数据已按下文准备好：
 
 ```bash
 python e16_tasks.py --out ../logs/e16_tasks.jsonl     # 生成全部 E16–E18 成员的优先级队列
 bash e16_launch.sh 5                                  # 五个工作进程共享队列；成员写入 ../runs/<platform>/
+python e19_tasks.py --out ../logs/e19_tasks.jsonl     # 直通估计器分层放置消融（块 w19）的队列
+bash e16_launch.sh 5 ../logs/e19_tasks.jsonl          # 同样的工作进程训练其成员
 ```
 
 `python e16_progress.py` 显示队列进度，`python e16_summary.py` 重建 `e16_members.csv` 与 `e16_agg.csv`。`code/README_zh.md` 的运行顺序（第 4、5 步）接着给出读取新成员的分析。
@@ -42,10 +44,10 @@ bash e16_launch.sh 5                                  # 五个工作进程共享
 ```bash
 bash code/figures/make_all.sh            # 锁定协议（E00–E14）：表和图 -> build/locked/
 bash code/figures/make_all.sh figs       # 同上，只生成图
-bash code/figures/make_all_revised.sh    # 新分析（E15–E29）：图 1–6、表、补充图表 -> build/fig/、build/tables/
+bash code/figures/make_all_revised.sh    # 新分析（E15–E29）：图 1–5、表、补充图表 -> build/fig/、build/tables/
 ```
 
-`make_all.sh` 重新生成补充材料中保留的锁定协议的表；`make_all_revised.sh` 生成全部新内容（图 1–6、表 II–IV，以及 E15–E29 的补充图表）。两套构建写入不同的目录。`make_all_revised.sh` 会先解压 `.csv.gz` 结果文件。解释器由环境变量 `$PY` 指定（默认 `python3`）。
+`make_all.sh` 重新生成补充材料中保留的锁定协议的表；`make_all_revised.sh` 生成全部新内容（图 1–5、表 II–IV，以及 E15–E29 的补充图 S1、S2、S4–S7 与补充表；任务图为图 5）。两套构建写入不同的目录。`make_all_revised.sh` 会先解压 `.csv.gz` 结果文件。解释器由环境变量 `$PY` 指定（默认 `python3`）。
 
 ## 复现实验
 
@@ -74,7 +76,7 @@ bash code/figures/make_all_revised.sh    # 新分析（E15–E29）：图 1–6�
   5. 衰减分析 E09–E12：`bash launch_aug.sh <p> <d> all`（机械臂上另加 `qqd`）、`bash launch_aug2.sh <p> <d> all`，然后 `bash post_aug.sh` 与 `bash rerun_aug.sh`；`frontend_mslice.py` 计算 E11 的校准预算切片。
   6. 闭环 E13：以第 4 步的参数运行 `python run_closedloop_aug.py`，然后 `python summarize_e13.py ../results/sim`、`analysis_lowfreq_matched.py`（E13c）和 `analysis_lowfreq.py`（E13b）。
   7. 欠拟合对照 E14：`bash launch_e14.sh`、`bash launch_e14_cap.sh`、`bash post_e14.sh`。
-- **新分析（E15–E29）。** 运行顺序见 `code/README_zh.md`：冻结预测的矩、E15 位置诊断、E21–E26 权重空间分析、E16–E18 新成员的训练，以及任务层上的 E27–E29。
+- **新分析（E15–E29）。** 运行顺序见 `code/README_zh.md`：冻结预测的矩、E15 位置诊断、E21–E26 权重空间分析、E16–E19 新成员的训练，以及任务层上的 E27–E29。
 
 随机种子：数据划分 2025；训练种子 0–4；随机种子字典 `s` 的成员 `i` 使用 `1000 + 10*s + i`；快照运行使用 `2000 + s`；条件种子见 `code/sarcos/data.py` 与 `code/sim/data.py`；闭环运行的噪声种子固定在 `code/run_closedloop_aug.py` 与 `code/e27_common.py` 中。E15–E29 的种子列在 `code/README_zh.md` 中。
 

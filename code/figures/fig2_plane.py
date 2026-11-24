@@ -1,23 +1,19 @@
-"""Fig. 2 (fig:plane): the signal-gain / orthogonal-noise plane.
+"""Fig. 2 (fig:plane): the signal-gain / orthogonal-noise plane at medium noise (O1-M), one row, 7.16 x 2.6 in.
 
-Rows: platform (SARCOS, simulated arm); columns: condition (N, O1-M). Each panel shows
+Panels: SARCOS and simulated arm, both at O1-M. Each panel shows
   * member families at (beta, ||nu||^2) on the test role (e15_members.csv, role = test):
     large marker = family mean of the per-seed means, small markers = per-seed means
     (D-S seed = outer_seed with five members; D-M window = the four window members of a seed);
-  * the scalar-scaling path (c*beta, c^2*||nu||^2), c in [0.5, 1.1], of one seed member
-    (ds_<strong>_s0_m0; tick at c = 1);
-  * the E16 width sweep (e15_members_w16.csv, HWHM from the hwhm column or parsed from
-    w16_<fam>_h<HWHM>_s<seed>): thin lines = per-family (tri/sig/atan/sre) means per HWHM,
-    thick line = mean of the four families, dashed = widest window to the STE family mean;
-  * weight-space optima of D-S and D-M in W0, W1, W3 and W5 (input estimator + W1),
-    e21_ladder.csv columns beta, nu2;
-  * O1-M panels only: E18 single models in W0 (e21_ladder_e18.csv, columns beta, nu2): the input-
-    augmentation sweep w18_aug<scale> and the membrane-noise sweep w18_mem<sigma>, each joined in
-    order of the level, and the bounded-activation MLPs w18_mlp_{tanh,crelu,bin};
-  * the conditional-mean curve ||nu||^2 = beta (1 - beta) P_y (P_y from e15 column Py) and the
-    iso-risk curves through the D-S W0 optimum for L_eq = 1, (1-beta)^2 P_y + ||nu||^2 = R, and
-    L_eq = 16, (1-beta)^2 P_y + ||nu||^2/16 = const (O1-M panels only: the 1/L_eq power reduction of a
-    task filter holds for white observation noise, and N has none).
+  * the scalar-scaling path (c*beta, c^2*||nu||^2), c in [0.5, 1.1], of one seed member (tick at c = 1);
+  * the E16 width sweep (e15_members_w16.csv, HWHM 1/16-4): thin lines = per-family (tri/sig/atan/sre)
+    means per HWHM, thick line = mean of the four families, dashed = widest window to the STE family mean;
+  * weight-space optima of D-S and D-M in W0, W1, W3 and W5 (input estimator + W1), e21_ladder.csv columns
+    beta, nu2; arrows: D-S W0 -> W1 ("rescaling") and D-S W1 -> W5 ("input-side attenuation");
+  * the conditional-mean curve ||nu||^2 = beta (1 - beta) P_y (P_y from e15 column Py) and the iso-risk curves
+    through the D-S W0 optimum for L_eq = 1, (1-beta)^2 P_y + ||nu||^2 = R, and L_eq = 16,
+    (1-beta)^2 P_y + ||nu||^2/16 = const (1/L_eq power reduction of a task filter for white observation noise).
+The nominal-condition panels (with the zoom inset) and the E18 knobs are in Figs. S6 and S7
+(figS_position_extra.py), which import load / panel_data / draw / cluster_box / label_families from here.
 Run:  python fig2_plane.py      (writes build/fig/fig2.pdf)
 """
 import numpy as np
@@ -29,41 +25,38 @@ import common_style as cs
 cs.FS = cs.FS_SMALL = 6.5  # compact version for the 12-page budget (never below 6.5 pt)
 cs.FS_PANEL = 7.5
 
-COND_COLS = ["N", "O1-M"]
+COND_COLS = ["O1-M"]
 ROWS = ["sarcos", "sim"]
-INCLUDE_CAP4 = False  # E14 cap4 members (optional; off keeps the N panels readable)
+INCLUDE_CAP4 = False  # E14 cap4 members (optional)
 # (key, e15 group, legend label)
 FAMILIES = [
-    ("D-S", "D-S", "D-S (seed members)"),
-    ("D-M window", "D-M window", "D-M window members"),
-    ("STE", "D-M STE", "STE members"),
-    ("B-L", "B-L", "B-L"),
-    ("B-A", "B-A", "B-A"),
-    ("MLP", "MLP", "MLP (B-N)"),
+    ("D-S", "D-S", "seed members (D-S)"),
+    ("D-M window", "D-M window", "window-surrogate members (D-M)"),
+    ("STE", "D-M STE", "STE member"),
+    ("B-L", "B-L", "learned-width net (B-L)"),
+    ("B-A", "B-A", "noise-augmented net (B-A)"),
+    ("MLP", "MLP", "MLP"),
 ] + ([("cap4", "E14 cap4", "E14 cap4")] if INCLUDE_CAP4 else [])
-SPACES = [("W0", "W0: simplex"), ("W1", "W1: simplex + null"), ("W3", "W3: per-joint + null"),
-          ("W5", "W5: input estimator + W1")]
+SPACES = [("W0", "simplex (W0)"), ("W1", "+ null, Σw ≤ 1 (W1)"), ("W3", "per-joint + null (W3)"),
+          ("W5", "+ input estimator (W5)")]
 SCALE_C = np.linspace(0.5, 1.1, 61)
 LEQ = (1, 16)
 LEQ_LS = {1: (0, (4, 2)), 16: (0, (1, 1.3))}
 W2STE_LS = (0, (3, 1.2, 1, 1.2))  # widest window -> STE (dash-dot)
 OPT_LS = {"D-S": "-", "D-M": (0, (2, 1))}  # ladder lines joining the optima
 W16_FAMS = ["tri", "sig", "atan", "sre"]
-DIRECT = {"STE": "STE", "B-A": "B-A", "MLP": "MLP", "cap4": "cap4"}  # direct labels (outside insets)
-FIG_H = 3.2  # in (page budget: at most 4.3 in, and figure + caption at most 0.55 page)
-SHORT = {"D-S": "D-S", "D-M window": "D-M window", "STE": "STE", "B-L": "B-L", "B-A": "B-A", "MLP": "MLP"}
-# inset position (axes fraction) for the nominal panels
-INSET = {("sarcos", "N"): [0.15, 0.33, 0.40, 0.62], ("sim", "N"): [0.13, 0.30, 0.40, 0.44]}
-# E18 knobs (e21_ladder_e18.csv, single models in W0), drawn in these conditions only
-E18_CONDS = ["O1-M"]
-E18_SPACE = "W0"
-# callout positions (axes fraction) of the two knob labels; the arrow points to the strongest setting
-E18_LABEL_POS = {("sarcos", "O1-M"): {"aug": (0.515, 0.13), "mem": (0.92, 0.40)},
-                 ("sim", "O1-M"): {"aug": (0.25, 0.60), "mem": (0.62, 0.93)}}
-# direct labels placed to the right of the family mean instead of above-left (avoids the E18 lines)
-DIRECT_RIGHT = {("sarcos", "O1-M", "B-A")}
-# ... or below-right (MLP at O1-M: the bounded-activation MLP markers and the L_eq=16 line sit upper-left)
-DIRECT_BELOW_RIGHT = {("sarcos", "O1-M", "MLP"), ("sim", "O1-M", "MLP")}
+W16_HWHM = (0.0625, 4.0)  # HWHM range of the width sweep drawn in the plane
+DIRECT = {"STE": "STE"}  # direct labels (outside insets)
+FIG_H = 2.6  # in
+INSET = {}  # no inset in the main figure (the nominal panels with the zoom inset are Fig. S6)
+# arrow annotations (D-S): text anchor (axes fraction) and alignment, per platform; thin leader to the arrow midpoint
+ARROWS = {
+    "sarcos": {"rescale": ((0.12, 0.575), "left"), "attenuate": ((0.69, 0.30), "left")},
+    "sim": {"rescale": ((0.07, 0.68), "left"), "attenuate": ((0.22, 0.12), "left")},
+}
+# label of the width sweep: text position (axes fraction) and anchor index of the sweep point it points to
+WIDTH_LABEL = {"sarcos": ((0.60, 0.82), -3), "sim": ((0.50, 0.82), -3)}
+CURVE_LABEL = {"sarcos": {"leq16": ((0.80, 0.56), "L_eq = 16")}, "sim": {"leq16": ((0.80, 0.56), "L_eq = 16")}}
 
 
 def load(platform):
@@ -76,32 +69,10 @@ def load(platform):
     parsed = w16["member"].apply(cs.parse_w16)
     w16["fam"] = [p[0] for p in parsed]
     w16["H"] = w16["hwhm"] if "hwhm" in w16.columns else [p[1] for p in parsed]
-    try:
-        e18 = cs.read(platform, "e21_ladder_e18.csv", ["cond", "method", "space", "beta", "nu2"])
-    except FileNotFoundError:
-        e18 = None
-    return m15, w16, lad, e18
+    return m15, w16, lad
 
 
-def e18_data(e18, cond):
-    """Input-augmentation and membrane-noise sweeps (sorted by level) and the bounded MLPs."""
-    if e18 is None:
-        return None
-    sub = e18[(e18.cond == cond) & (e18.space == E18_SPACE)]
-    out = {}
-    for knob, pat in (("aug", r"^w18_aug([0-9.]+)$"), ("mem", r"^w18_mem([0-9.]+)$")):
-        lev = sub["method"].str.extract(pat)[0].astype(float)
-        g = sub[lev.notna()].assign(level=lev[lev.notna()]).sort_values("level")
-        if len(g):
-            out[knob] = g[["level", "beta", "nu2"]].reset_index(drop=True)
-    for act in ("tanh", "crelu", "bin"):
-        r = sub[sub.method == f"w18_mlp_{act}"]
-        if len(r):
-            out[act] = (float(r.beta.iloc[0]), float(r.nu2.iloc[0]))
-    return out or None
-
-
-def panel_data(platform, cond, m15, w16, lad, e18=None):
+def panel_data(platform, cond, m15, w16, lad):
     c15 = cs.E15_COND[platform][cond]
     mc = m15[m15.cond == c15]
     d = {"Py": float(mc["Py"].iloc[0]), "fam": {}, "sol": {}, "width": {}}
@@ -114,7 +85,7 @@ def panel_data(platform, cond, m15, w16, lad, e18=None):
         d["fam"][key] = (per, per.mean())
     mem = mc[mc.member == f"ds_{cs.STRONG[platform]}_s0_m0"].iloc[0]
     d["scale_member"] = (float(mem.beta), float(mem.nu2))
-    wc = w16[w16.cond == c15]
+    wc = w16[(w16.cond == c15) & (w16.H >= W16_HWHM[0] - 1e-9) & (w16.H <= W16_HWHM[1] + 1e-9)]
     for f in W16_FAMS:
         g = wc[wc.fam == f].groupby("H")[["beta", "nu2"]].mean().sort_index()
         if len(g):
@@ -130,10 +101,6 @@ def panel_data(platform, cond, m15, w16, lad, e18=None):
                 d["sol"][(dn, sp)] = (float(r.beta.iloc[0]), float(r.nu2.iloc[0]))
     r0 = lc[(lc.method == "D-S") & (lc.space == "W0")].iloc[0]
     d["iso_anchor"] = (float(r0.beta), float(r0.nu2))
-    if cond in E18_CONDS:
-        k = e18_data(e18, cond)
-        if k:
-            d["e18"] = k
     return d
 
 
@@ -146,8 +113,6 @@ def all_points(d):
     pts += [(SCALE_C[0] * b, SCALE_C[0] ** 2 * n), (SCALE_C[-1] * b, SCALE_C[-1] ** 2 * n)]
     for g in d["width"].values():
         pts += list(zip(g.beta, g.nu2))
-    for key, v in d.get("e18", {}).items():
-        pts += list(zip(v.beta, v.nu2)) if key in ("aug", "mem") else [v]
     return np.array(pts)
 
 
@@ -216,43 +181,14 @@ def draw(ax, d, xlim, ylim, main=True, main_cond_o1m=True):
                            edgecolors=cs.C[dn], linewidths=0.9, zorder=7)
                 if dn == "D-M":  # centre dot: dictionary identity survives greyscale printing
                     ax.scatter([x], [y], s=2.5, marker="o", color=cs.shade(cs.C[dn], 0.25), linewidths=0, zorder=8)
-    # E18 knobs: input-augmentation and membrane-noise sweeps, bounded-activation MLPs
-    if main and "e18" in d:
-        k = d["e18"]
-        for knob in ("aug", "mem"):
-            if knob in k:
-                g = k[knob]
-                if knob == "mem":  # tri-down stroke marker (not the thin diamond, which reads as the W3 optimum)
-                    ax.plot(g.beta, g.nu2, color=cs.C_E18[knob], lw=0.9, ls=cs.LS_E18[knob], marker=cs.MK_MEM,
-                            ms=5.0, mec=cs.C_E18[knob], mew=0.9, zorder=5.5)
-                else:
-                    ax.plot(g.beta, g.nu2, color=cs.C_E18[knob], lw=0.9, ls=cs.LS_E18[knob], marker=cs.MK_E18[knob],
-                            ms=3.6, mfc="white", mec=cs.C_E18[knob], mew=0.8, zorder=5.5)
-        for act in ("tanh", "crelu", "bin"):
-            if act in k:
-                ax.scatter([k[act][0]], [k[act][1]], marker=cs.MK_E18[act], s=20, color=cs.C_E18["mlp"],
-                           edgecolors="white", linewidths=0.5, zorder=5.5)
     ax.set_xlim(*xlim)
     ax.set_ylim(*ylim)
 
 
-def label_e18(ax, d, pos):
-    """Callout labels for the two E18 sweeps, pointing at the strongest setting."""
-    if "e18" not in d or pos is None:
-        return
-    for knob, txt in (("aug", "input\naugmentation"), ("mem", "membrane\nnoise")):
-        if knob not in d["e18"] or knob not in pos:
-            continue
-        g = d["e18"][knob]
-        ax.annotate(txt, xy=(g.beta.iloc[-1], g.nu2.iloc[-1]), xytext=pos[knob], textcoords="axes fraction",
-                    ha="center", va="center", fontsize=cs.FS_SMALL, color=cs.INK, linespacing=0.95, zorder=9,
-                    arrowprops=dict(arrowstyle="-", color=cs.MUTED, lw=0.5, shrinkA=1, shrinkB=2))
-
-
-def label_families(ax, d, xlim, ylim, avoid=None, right=(), below_right=()):
+def label_families(ax, d, xlim, ylim, avoid=None, right=(), below_right=(), keys=None):
     dx = 0.012 * (xlim[1] - xlim[0])
     dy = 0.02 * (ylim[1] - ylim[0])
-    for key, txt in DIRECT.items():
+    for key, txt in (keys or DIRECT).items():
         if key not in d["fam"]:
             continue
         m = d["fam"][key][1]
@@ -271,93 +207,88 @@ def label_families(ax, d, xlim, ylim, avoid=None, right=(), below_right=()):
                     zorder=8)
 
 
+def annotate_steps(ax, d, plat):
+    """Arrows D-S W0 -> W1 (rescaling) and W1 -> W5 (input-side attenuation) with direct text labels."""
+    s = d["sol"]
+    for key, (a, b), txt, sb in (("rescale", (("D-S", "W0"), ("D-S", "W1")), "rescaling (Σw ≤ 1)", 4.5),
+                                 ("attenuate", (("D-S", "W1"), ("D-S", "W5")), "input-side attenuation", 6.5)):
+        p0, p1 = s[a], s[b]
+        ax.annotate("", xy=p1, xytext=p0, zorder=9,
+                    arrowprops=dict(arrowstyle="-|>", color=cs.INK, lw=0.9, shrinkA=4.5, shrinkB=sb,
+                                    mutation_scale=7))
+        pos, ha = ARROWS[plat][key]
+        mid = (p0[0] + 0.6 * (p1[0] - p0[0]), p0[1] + 0.6 * (p1[1] - p0[1]))
+        ax.annotate(txt, mid, xytext=pos, textcoords="axes fraction", ha=ha, va="center", fontsize=cs.FS_SMALL,
+                    color=cs.INK, zorder=9, bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85),
+                    arrowprops=dict(arrowstyle="-", color=cs.MUTED, lw=0.5, shrinkA=1, shrinkB=1))
+
+
+def label_scaling(ax, d):
+    """Direct label of the scalar-scaling path c*(beta, ||nu||^2), at its c = 0.6 end."""
+    b, n = d["scale_member"]
+    c = SCALE_C[3]
+    ax.annotate(r"scaling $cF$", (c * b, c ** 2 * n), xytext=(-1, 4), textcoords="offset points", ha="left",
+                va="bottom", fontsize=cs.FS_SMALL, color=cs.INK, zorder=9,
+                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.8))
+
+
+def label_width(ax, d, plat):
+    pos, idx = WIDTH_LABEL[plat]
+    g = d["width_mean"]
+    ax.annotate("width 1/16–4", (g.beta.iloc[idx], g.nu2.iloc[idx]), xytext=pos, textcoords="axes fraction",
+                ha="center", va="center", fontsize=cs.FS_SMALL, color=cs.INK, zorder=9,
+                arrowprops=dict(arrowstyle="-", color=cs.MUTED, lw=0.5, shrinkA=1, shrinkB=2))
+
+
 def make():
     cs.apply_style()
     data = {}
-    e18_seeds, e18_levels = set(), {"aug": set(), "mem": set()}
     for p in ROWS:
-        m15, w16, lad, e18 = load(p)
+        m15, w16, lad = load(p)
         for c in COND_COLS:
-            data[(p, c)] = panel_data(p, c, m15, w16, lad, e18)
-        if e18 is not None and "seeds" in e18.columns:
-            e18_seeds |= set(e18[e18.method.str.startswith("w18_")]["seeds"].astype(str).unique())
-        for c in E18_CONDS:
-            for knob in ("aug", "mem"):
-                if knob in data[(p, c)].get("e18", {}):
-                    e18_levels[knob] |= set(data[(p, c)]["e18"][knob].level)
+            data[(p, c)] = panel_data(p, c, m15, w16, lad)
 
     fig = plt.figure(figsize=(cs.DOUBLE_COL, FIG_H))
-    gs = fig.add_gridspec(2, 2, left=0.066, right=0.988, top=0.935, bottom=0.185, wspace=0.12, hspace=0.30)
-    letters = iter("abcd")
+    gs = fig.add_gridspec(1, 2, left=0.062, right=0.988, top=0.915, bottom=0.265, wspace=0.13)
+    letters = iter("ab")
+    titles = {"sarcos": "SARCOS, medium noise (O1-M)", "sim": "Simulated arm, O1-M"}
     for i, p in enumerate(ROWS):
-        for j, c in enumerate(COND_COLS):
-            ax = fig.add_subplot(gs[i, j])
-            d = data[(p, c)]
-            pts = all_points(d)
-            xlim = (np.floor((min(pts[:, 0].min(), 1.0) - 0.03) * 20) / 20, 1.03)
-            ylim = (0.0, pts[:, 1].max() * 1.08)
-            draw(ax, d, xlim, ylim, main_cond_o1m=(c != "N"))
-            box = cluster_box(d) if c == "N" else None
-            label_families(ax, d, xlim, ylim, avoid=box, right={k for q, cc, k in DIRECT_RIGHT if (q, cc) == (p, c)},
-                           below_right={k for q, cc, k in DIRECT_BELOW_RIGHT if (q, cc) == (p, c)})
-            label_e18(ax, d, E18_LABEL_POS.get((p, c)))
-            ax.set_title(f"{cs.PLATFORM_NAME[p]}, {c}", loc="left", fontsize=cs.FS, pad=2)
-            cs.panel_label(ax, next(letters), x=-0.085, y=1.03, ha="left")
-            if i == len(ROWS) - 1:
-                ax.set_xlabel(r"Signal gain $\beta$", labelpad=1)
-            if j == 0:
-                ax.set_ylabel(r"Orthogonal noise $\|\nu\|^2$", labelpad=1)
-            if c == "N":  # small zoom of the cluster near (1, 0); no tick labels (location shown by the box)
-                ins = ax.inset_axes(INSET[(p, c)])
-                draw(ins, d, box[:2], box[2:], main=False, main_cond_o1m=False)
-                ins.set_xticks([])
-                ins.set_yticks([])
-                ins.grid(False)
-                ins.set_facecolor("white")
-                for sp_ in ins.spines.values():
-                    sp_.set_visible(True)
-                    sp_.set_color(cs.AXIS)
-                    sp_.set_linewidth(0.5)
-                rect, conns = ax.indicate_inset_zoom(ins, edgecolor=cs.INK2, lw=0.6, alpha=1.0)
-                rect.set_zorder(10)
-                for cn in conns:  # box only: the connector lines read as data curves
-                    cn.set_visible(False)
-                for sp_ in ins.spines.values():
-                    sp_.set_color(cs.INK2)
-                    sp_.set_linewidth(0.6)
+        ax = fig.add_subplot(gs[0, i])
+        d = data[(p, "O1-M")]
+        pts = all_points(d)
+        xlim = (np.floor((min(pts[:, 0].min(), 1.0) - 0.03) * 20) / 20, 1.03)
+        ylim = (0.0, pts[:, 1].max() * 1.08)
+        draw(ax, d, xlim, ylim)
+        label_families(ax, d, xlim, ylim)
+        annotate_steps(ax, d, p)
+        label_width(ax, d, p)
+        label_scaling(ax, d)
+        ax.set_title(titles[p], loc="left", fontsize=cs.FS, pad=2)
+        cs.panel_label(ax, next(letters), x=-0.085 if i == 0 else -0.09, y=1.03, ha="left")
+        ax.set_xlabel(r"Signal gain $\beta$", labelpad=1)
+        ax.set_ylabel(r"Orthogonal noise $\|\nu\|^2$", labelpad=1)
 
-    # legend: two rows below the panels (members and optima; curves and E18 MLPs)
+    # legend: two rows below the panels (members and the first weight spaces; remaining spaces, scaling, curves)
     def mh(key):
         mk = cs.MK[key]
         unf = mk in ("x", "+")
         return Line2D([], [], ls="none", marker=mk, ms=4.6, color=cs.C[key], mec=cs.C[key] if unf else "white",
                       mew=1.1 if unf else 0.5)
-    leg_kw = dict(frameon=False, fontsize=cs.FS, handletextpad=0.3, columnspacing=0.95, handlelength=1.5,
+    leg_kw = dict(frameon=False, fontsize=cs.FS, handletextpad=0.25, columnspacing=0.6, handlelength=1.2,
                   borderaxespad=0.0, borderpad=0.0)
-    h1 = [mh(k) for k, _, _ in FAMILIES]
-    l1 = [SHORT.get(k, lab) for k, _, lab in FAMILIES]
-    h1 += [Line2D([], [], ls="none", marker=cs.MK_SPACE[sp], ms=4.6 if sp != "W5" else 6.4, mfc="white", mec=cs.INK,
-                  mew=0.9) for sp, _ in SPACES]
-    l1 += [sp for sp, _ in SPACES]
-    h1 += [Line2D([], [], color=cs.C["D-S"], lw=0.6, marker="o", ms=4.2, mfc="white", mec=cs.C["D-S"], mew=0.9),
-           (Line2D([], [], color=cs.C["D-M"], lw=0.6, ls=OPT_LS["D-M"], marker="o", ms=4.2, mfc="white",
-                   mec=cs.C["D-M"], mew=0.9),
-            Line2D([], [], ls="none", marker="o", ms=1.5, color=cs.shade(cs.C["D-M"], 0.25)))]
-    l1 += ["D-S optima", "D-M optima"]
-    lg1 = fig.legend(h1, l1, loc="lower center", bbox_to_anchor=(0.5, 0.047), ncol=len(h1), **leg_kw)
-    h2 = [Line2D([0, 0.5, 1], [0, 0, 0], color=cs.C["D-S"], lw=0.9, marker="|", ms=4.5, mew=1.0, markevery=[1]),
-          Line2D([], [], color=cs.C["width"], lw=1.0, marker="o", ms=2.0, mew=0),
-          Line2D([], [], color=cs.C["width"], lw=0.7, ls=W2STE_LS),
+    hs = {sp: Line2D([], [], ls="none", marker=cs.MK_SPACE[sp], ms=4.6 if sp != "W5" else 6.4, mfc="white",
+                     mec=cs.INK, mew=0.9) for sp, _ in SPACES}
+    ls_ = dict(SPACES)
+    h1 = [mh(k) for k, _, _ in FAMILIES] + [hs["W0"]]
+    l1 = [lab for _, _, lab in FAMILIES] + [ls_["W0"]]
+    h2 = [hs[sp] for sp, _ in SPACES[1:]] + [
           Line2D([], [], color=cs.MUTED, lw=0.8),
           Line2D([], [], color=cs.INK2, lw=0.7, ls=LEQ_LS[1]),
           Line2D([], [], color=cs.INK2, lw=0.7, ls=LEQ_LS[16])]
-    l2 = [r"scaling $cF$", "width sweep", "widest to STE", r"$s$ = 1", r"iso-risk $L_{\mathrm{eq}}$=1",
-          r"$L_{\mathrm{eq}}$=16 (O1-M)"]
-    if any("e18" in v for v in data.values()):
-        h2 += [Line2D([], [], ls="none", marker=cs.MK_E18[a], ms=4.6, color=cs.C_E18["mlp"], mec="white", mew=0.5)
-               for a in ("tanh", "crelu", "bin")]
-        l2 += ["MLP tanh", "MLP cReLU", "MLP binary"]
-    fig.legend(h2, l2, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=len(h2), **leg_kw)
+    l2 = [lab for _, lab in SPACES[1:]] + ["conditional mean ($s$ = 1)",
+          r"iso-risk, unfiltered ($L_{\mathrm{eq}}$ = 1)", r"iso-risk, slow task filter ($L_{\mathrm{eq}}$ = 16)"]
+    lg1 = fig.legend(h1, l1, loc="lower center", bbox_to_anchor=(0.5, 0.047), ncol=len(h1), **leg_kw)
+    lg2 = fig.legend(h2, l2, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=len(h2), **leg_kw)
     fig.add_artist(lg1)
     cs.savefig(fig, "fig2")
     return fig, data

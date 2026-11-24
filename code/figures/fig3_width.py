@@ -1,37 +1,25 @@
-"""Fig. 3 (fig:width): surrogate width and the straight-through estimator (E15-E18). 7.16 x 3.6 in.
+"""Fig. 3 (fig:width): surrogate width and the straight-through estimator, three panels, 7.16 x 2.75 in.
 
-(a) Forward response r (O1-M), signal gain beta (O1-M) and nominal test nMSE (log axis) against the HWHM of
-    the peak-normalized surrogate (log2 axis 1/16..64; STE in a separate slot at the right); columns =
-    platforms. Families tri/sig/atan/sre of E16 (block w16): three seeds, mean +- seed SD; tri and atan continue
-    to HWHM 8-64 with seed 0 only (small markers, dotted). Detached reset (block w16d; tri, atan at HWHM 1/16,
-    1/4, 1, 4, 16; three seeds): hollow markers, dashed. STE: original D-M STE members (dm_ste, five seeds;
-    filled) and detached-reset STE (w16d_ste, three seeds; hollow). Grey band: HWHM of the original window
-    members (0.07-0.25). Ring: lowest mean nMSE among the three-seed tri/ATan configurations and dm_ste.
-(b) Test nMSE against HWHM at O1-L, O1-M, O1-H (SARCOS has no O1-L; N is the last row of (a)), tri and atan
-    drawn as in (a), with the same ring.
-(c) Layer-1 spike-flip rate at O1-M: prediction of Lemma 2 (flip_pred_sg2: threshold at the mean, W1 and the
-    input covariance only) against measurement (flip_measured: all internal steps), one point per member of
-    E16 (w16 filled, w16d hollow) and of the original D-M (dark edge); Spearman rank correlation over all
-    plotted members and over the window members (titles). Inset: first-layer unit SNR_k at O1-M pooled over
-    the neurons of the 20 original window members and of the 5 STE members (e15_flip_neurons.npz); boxes
-    25-75 %, whiskers 5-95 %.
-(d) Left, E17: change in r and in O1-M nMSE relative to the narrow triangular surrogate (HWHM 1/4) when HWHM
-    1 or 4 is used in layer 1 only (L1), layers 2-3 only (L2-3) or all layers (all = E16 w16 tri);
-    differences paired by training seed, mean +- SD over three seeds. Right, E18 on the simulated arm at
-    O1-M in the (beta, ||nu||^2) plane, values from e15_width_summary.csv: first-layer membrane noise sigma in
-    {0.25, 0.5, 1, 2} and input augmentation at {0.25, 0.5, 1, 1.4} x rho_M, both drawn from the narrow
-    strong-surrogate members (dm_sigmoid, seeds 0-2), the triangular width sweep (HWHM 1/16-4, three seeds;
-    8-64, seed 0), the MLP with ReLU (bn), tanh, clipped ReLU and binary activation with straight-through
-    backward pass (w18mlp), the 20 original window members (dots; pentagon = mean), STE (filled, original;
-    hollow, detached reset) and B-A (= augmentation 1x); grey curves: iso-risk (1 - beta)^2 P_y + ||nu||^2.
-    Both platforms' E18 knobs are also drawn in Fig. 2.
+(a) Both platforms: signal gain beta at O1-M (top) and nominal (N) test nMSE, log axis (bottom) against the HWHM
+    of the peak-normalized surrogate (log axis 1/16..4; the STE in its own slot at the right: filled = original
+    reset, hollow = detached reset). One line per family (triangular, sigmoid, ATan, escape-rate): mean +- SD over
+    the three training seeds of the E16 members (e15_width_summary.csv, block w16). STE original reset: the five
+    dm_ste members of e15_members.csv (mean +- SD over five seeds); detached reset: block w16d ste of
+    e15_width_summary.csv (three seeds).
+(b) Best single width against noise level rho (both platforms; e22_bestwidth_w16.csv): HWHM of the single
+    member with the lowest test nMSE among HWHM 1/16..4 and the STE (STE on the top row), per family; solid =
+    original reset (variant standard_3seeds), dashed = detached reset (variant detach_3seeds; triangular and
+    ATan, whose top row is the detached STE).
+(c) Mechanism at medium noise (O1-M), mean +- SD over seeds, both platforms (circle SARCOS, square arm):
+    signal gain beta, first-layer weight norm ||W_1||_F (log axis) and the ratio of the response to the five
+    lowest- over the five highest-variance input directions (e15_width_summary.csv). Groups: window (triangular
+    HWHM 1/4, block w16), STE in layer 1 only and in layers 2-3 only (E19, results/<platform>/e19_placement.csv),
+    STE in all layers (dm_ste, seeds 0-2 as in E19; if e19_placement.csv is absent the rows of the window, the five-
+    seed dm_ste and the two placements are taken from e15_width_summary.csv / left empty), STE in all layers with
+    detached reset (block w16d of e15_width_summary.csv, three seeds).
+The flip-rate prediction, the layer-wise ablation and the E18 knobs of the previous version are drawn in
+Fig. S7 (figS_position_extra.py), which imports the data loaders and panel functions of this module.
 
-Data (results/<platform>/):
-  e15_members_new.csv, e15_flip_new.csv, e15_width_summary.csv   E15 pipeline on all E16-E18 members
-  e15_members.csv, e15_flip.csv, e15_flip_neurons.npz            original members (dm_*, ba_*, bn_*)
-  Fallback when e15_members_new.csv is missing: e16_members.csv for every member (r from e16_summary.py,
-  preliminary) and e15_flip_w16.csv (partial); the script prints a note.
-  Member-level means are checked against e15_width_summary.csv (printed max |difference|).
 Run:  python fig3_width.py      (writes build/fig/fig3.pdf; SNN29_PNG=<dir> also writes a PNG)
 """
 import numpy as np
@@ -47,7 +35,7 @@ import common_style as cs
 cs.FS = cs.FS_SMALL = 6.5  # compact version for the 12-page budget (never below 6.5 pt)
 cs.FS_PANEL = 7.5
 
-PLATS = ["sim", "sarcos"]
+PLATS = ["sarcos", "sim"]
 LEVELS = ["N", "O1-L", "O1-M", "O1-H"]
 RHO = {"sim": {"O1-L": 0.35, "O1-M": 0.7, "O1-H": 1.0}, "sarcos": {"O1-M": 0.5, "O1-H": 0.7}}
 HW_MAIN = [0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0]
@@ -279,40 +267,6 @@ def width_axis(ax, show_labels=True):
                 clip_on=False, zorder=7)
 
 
-def draw_family(ax, M, fam, col, detach_too=True):
-    c, mk, size = cs.C_FAM[fam], cs.MK_FAM[fam], cs.MS_FAM[fam]
-    g = by_hwhm(sel(M, "w16", fam, detach=False), col, HW_MAIN)
-    x = xh(g.index) + DODGE[fam]
-    ax.errorbar(x, g["mean"], yerr=g["std"], color=c, lw=1.0, ls=cs.LS_FAM[fam], marker=mk, ms=size, mfc=c,
-                mec="white", mew=0.35, elinewidth=0.5, capsize=0, zorder=4)
-    u = by_hwhm(sel(M, "w16", fam, detach=False), col, HW_ULTRA)
-    if len(u):
-        xu = xh(u.index) + DODGE[fam]
-        ax.plot(np.r_[x[-1], xu], np.r_[g["mean"].iloc[-1], u["mean"]], color=c, lw=0.7, ls=cs.LS_ULTRA, zorder=3)
-        ax.plot(xu, u["mean"], ls="none", marker=mk, ms=cs.MS_SMALL, color=c, mec=c, mew=0.3, zorder=4)
-    if detach_too and fam in DODGE_D:
-        dd = by_hwhm(sel(M, "w16d", fam, detach=True), col, HW_MAIN + HW_ULTRA)
-        if len(dd):
-            ax.errorbar(xh(dd.index) + DODGE_D[fam], dd["mean"], yerr=dd["std"], color=c, lw=0.8, ls=cs.LS_DETACH,
-                        marker=mk, ms=size * 0.95, mfc="white", mec=c, mew=0.75, elinewidth=0.5, capsize=0, zorder=5)
-    return g
-
-
-def draw_ste(ax, M, col):
-    c = cs.C_FAM["ste"]
-    out = {}
-    for dx, block, hollow in [(-0.2, "dm", False), (0.2, "w16d", True)]:
-        d = sel(M, block, "ste")
-        if not len(d):
-            continue
-        m, s, n = ms(d, col)
-        ax.errorbar([X_STE + dx], [m], yerr=[s], color=c, ls="none", marker="^", ms=cs.MS_FAM["ste"],
-                    mfc="white" if hollow else c, mec=c if hollow else "white", mew=0.75 if hollow else 0.35,
-                    elinewidth=0.5, capsize=0, zorder=5)
-        out[block] = (m, s, n)
-    return out
-
-
 def corner(ax, text, loc="ul", **kw):
     x, ha = (0.03, "left") if loc[1] == "l" else (0.97, "right")
     y, va = (0.96, "top") if loc[0] == "u" else (0.04, "bottom")
@@ -346,66 +300,6 @@ def _spread(M, col, fams=None):
 
 
 # ----------------------------------------------------------------------------- panels
-def ring_best(ax, M, col):
-    """Ring around the lowest mean nMSE among the three-seed tri/ATan configurations and the STE members."""
-    cands = []
-    for fam in ["tri", "atan"]:
-        g = by_hwhm(sel(M, "w16", fam, detach=False), col, HW_MAIN)
-        cands += [(m, xh(h) + DODGE[fam], f"{fam} HWHM {h:g}") for h, m in g["mean"].items()]
-    d = sel(M, "dm", "ste")
-    if len(d):
-        cands.append((float(d[col].mean()), X_STE - 0.2, "STE"))
-    best = min(cands)
-    ax.plot([best[1]], [best[0]], ls="none", marker="o", ms=7.5, mfc="none", mec=cs.INK, mew=0.75, zorder=8)
-    return best
-
-
-def trim_ticks(ax, frac=0.16):
-    """Drop y ticks within `frac` of the axes edges so that stacked strips do not collide."""
-    if ax.get_yscale() != "linear":
-        return
-    lo, hi = ax.get_ylim()
-    t = [v for v in ax.get_yticks() if lo + frac * (hi - lo) <= v <= hi - frac * (hi - lo)]
-    if t:
-        ax.yaxis.set_major_locator(FixedLocator(t))
-
-
-def panel_a(axes, M, p):
-    rows = [("r", r"$r$", False), ("beta", r"$\beta$", False), ("R_N", "nMSE, N", True)]
-    best = None
-    for ax, (col, lab, log) in zip(axes, rows):
-        for fam in cs.FAMS:
-            draw_family(ax, M, fam, col)
-        draw_ste(ax, M, col)
-        if log:
-            ax.set_yscale("log")
-            best = ring_best(ax, M, col)
-        nice_ylim(ax, _spread(M, col), pad=0.10, log=log)
-        if p == "sim":
-            ax.set_ylabel(lab, labelpad=2)
-        ax.yaxis.set_major_locator(plt.MaxNLocator(3, prune="both"))
-    a = axes[2]
-    lo, hi = a.get_ylim()
-    cand = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
-    ticks = [c for c in cand if lo <= c <= hi]
-    a.yaxis.set_major_locator(FixedLocator(ticks[::2] if len(ticks) > 3 else ticks))
-    a.yaxis.set_minor_locator(NullLocator())
-    a.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
-    a.yaxis.set_minor_formatter(NullFormatter())
-    return best
-
-
-def panel_b(ax, M, p, lev):
-    col = f"R_{lev}"
-    for fam in ["tri", "atan"]:
-        draw_family(ax, M, fam, col)
-    draw_ste(ax, M, col)
-    best = ring_best(ax, M, col)
-    nice_ylim(ax, _spread(M, col, ["tri", "atan"]), pad=0.14, pad_top=0.55)
-    ax.yaxis.set_major_locator(plt.MaxNLocator(3, prune="both"))
-    return best
-
-
 def panel_c(ax, F, p):
     for blk, det in [("w16", False), ("dm", False), ("w16d", True)]:
         d = F[(F.block == blk) & (F.detach_reset == det)]
@@ -511,7 +405,7 @@ def panel_d_e17(ax_r, ax_R, E):
         tr = ax.get_xaxis_transform()
         if ax is ax_r:
             continue
-        for gx, p in [(0.5, "sim"), (2.5, "sarcos")]:
+        for gx, p in [(0.5, PLATS[0]), (2.5, PLATS[1])]:
             ax.text(gx, -0.40, cs.PLATFORM_SHORT[p], transform=tr, ha="center", va="top", fontsize=cs.FS,
                     color=cs.INK2)
         if ax is ax_R:
@@ -626,23 +520,6 @@ def panel_d_e18(ax, M, S, p):
     return P
 
 
-def legend_top(fig, W, H, y):
-    def fam_h(f):
-        return Line2D([], [], color=cs.C_FAM[f], lw=1.0, marker=cs.MK_FAM[f], ms=cs.MS_FAM[f], mec="white", mew=0.35)
-    ste = (Line2D([], [], ls="none", color=cs.C_FAM["ste"], marker="^", ms=cs.MS_FAM["ste"], mec="white", mew=0.35),
-           Line2D([], [], ls="none", color=cs.C_FAM["ste"], marker="^", ms=cs.MS_FAM["ste"], mfc="white", mew=0.75))
-    h = [fam_h(f) for f in cs.FAMS] + [ste,
-         Line2D([], [], color=cs.INK2, lw=0.8, ls=cs.LS_DETACH, marker="o", ms=3.0, mfc="white", mew=0.75),
-         Line2D([], [], color=cs.INK2, lw=0.7, ls=cs.LS_ULTRA, marker="o", ms=cs.MS_SMALL),
-         Line2D([], [], ls="none", marker="o", ms=6.5, mfc="none", mec=cs.INK, mew=0.75)]
-    lab = [cs.FAM_LABEL[f] for f in cs.FAMS] + ["STE (orig./detached)", "detached reset",
-                                                 "HWHM 8-64 (seed 0)", "lowest mean nMSE"]
-    from matplotlib.legend_handler import HandlerTuple
-    fig.legend(h, lab, ncol=len(h), frameon=False, handlelength=1.4, columnspacing=0.75, handletextpad=0.3,
-               fontsize=cs.FS, loc="center", bbox_to_anchor=(0.5, y / H), borderaxespad=0,
-               handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)})
-
-
 def legend_mlp(fig, W, H, x, y):
     h = [Line2D([], [], ls="none", marker=cs.MK["MLP"] if k == "relu" else cs.MK_E18[k], ms=4.2,
                 color=cs.C_E18["mlp"], mec="white", mew=0.3) for k in ["relu", "tanh", "crelu", "bin"]]
@@ -658,127 +535,269 @@ def legend_e17(ax):
               borderaxespad=0)
 
 
-# ----------------------------------------------------------------------------- figure
-def main():
-    cs.apply_style()
-    data = {}
-    for p in PLATS:
-        M = members(p)
-        S = summary(p)
-        data[p] = dict(M=M, S=S, F=flips(p, M), snr=snr_pooled(p), E17=e17_values(M, p),
-                       check=check_summary(M, S, p))
 
-    W, H = cs.DOUBLE_COL, 3.0
+
+# ============================================================================= new Fig. 3
+FIG_H = 2.8
+PLATS3 = ["sarcos", "sim"]
+LEVELS_B = [0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 16.0, np.inf]  # rows of the stair panel (b); last = STE
+DODGE_B = {"tri": -0.27, "sig": -0.09, "atan": 0.09, "sre": 0.27}
+X_STE3, X_BRK3 = 3.15, 2.62            # STE slot and axis break on the log2(HWHM) axis of (a) and (b)
+DODGE3 = {"tri": -0.15, "sig": -0.05, "atan": 0.05, "sre": 0.15}
+FAM_LAB3 = {"tri": "Triangular", "sig": "Sigmoid", "atan": "ATan", "sre": "Escape-rate"}
+GROUPS_C = [("win", "window\n(tri HWHM 1/4)"), ("steL1", "STE in layer 1\nonly"), ("steL23", "STE in layers\n2–3 only"),
+            ("ste", "STE\n(all layers)"), ("sted", "STE, detached\nreset (all)")]
+C_GROUP = {"win": cs.C_FAM["tri"], "steL1": cs.tint(cs.C_FAM["ste"], 0.45), "steL23": cs.shade(cs.C_FAM["ste"], 0.25),
+           "ste": cs.C_FAM["ste"], "sted": cs.C_FAM["ste"]}
+MK_PLAT = {"sarcos": "o", "sim": "s"}
+LAB_PLAT = {"sarcos": "SARCOS", "sim": "Simulated arm"}
+
+
+def log2_axis(ax, ticks=(-4, -2, 0, 2), labels=("1/16", "1/4", "1", "4"), show_labels=True):
+    """Shared HWHM axis (log2 positions, STE slot on the right with an axis break)."""
+    ax.set_xlim(-4.45, X_STE3 + 0.55)
+    ax.xaxis.set_major_locator(FixedLocator(list(ticks) + [X_STE3]))
+    ax.xaxis.set_minor_locator(FixedLocator([t for t in (-3, -1, 1) if t not in ticks]))
+    ax.set_xticklabels(list(labels) + ["STE"] if show_labels else [])
+    ax.grid(axis="x", which="major", visible=False)
+    tr = ax.get_xaxis_transform()
+    ax.add_patch(Rectangle((X_BRK3 - 0.2, -0.04), 0.4, 0.08, transform=tr, facecolor="white", edgecolor="none",
+                           clip_on=False, zorder=6))
+    for dx in (-0.12, 0.12):
+        ax.plot([X_BRK3 + dx - 0.1, X_BRK3 + dx + 0.1], [-0.045, 0.045], transform=tr, color=cs.AXIS, lw=0.6,
+                clip_on=False, zorder=7)
+
+
+def ste_orig_stats(p):
+    """Original-reset STE (dm_ste, five seeds, e15_members.csv): mean and SD of beta (O1-M) and nominal nMSE."""
+    m = cs.read(p, "e15_members.csv", ["member", "role", "cond", "beta", "R"])
+    m = m[(m.role == "test") & m.member.str.startswith("dm_ste_s")]
+    b = m[m.cond == cs.E15_COND[p]["O1-M"]].set_index("member").beta
+    r = m[m.cond == "N"].set_index("member").R
+    return {"beta": (b.mean(), b.std()), "nmse_N": (r.mean(), r.std()), "n": len(b)}
+
+
+def a_data(p, S):
+    out = {"fam": {}}
+    for f in cs.FAMS:
+        g = S[(S.block == "w16") & (S.family == f) & ~S.detach_reset & S.hwhm.round(4).isin([round(h, 4) for h in HW_MAIN])]
+        out["fam"][f] = g.sort_values("hwhm")
+    out["ste"] = ste_orig_stats(p)
+    d = S[(S.block == "w16d") & (S.family == "ste")].iloc[0]
+    out["sted"] = {"beta": (d.beta_mean, d.beta_sd), "nmse_N": (d.nmse_N_mean, d.nmse_N_sd), "n": int(d.n_seeds)}
+    return out
+
+
+def panel_a3(axes, A, show_ylabel):
+    """axes = [beta strip, nMSE strip] of one platform."""
+    for ax, key, log in ((axes[0], "beta", False), (axes[1], "nmse_N", True)):
+        lo, hi = [], []
+        for f in cs.FAMS:
+            g = A["fam"][f]
+            x = xh(g.hwhm) + DODGE3[f]
+            y, e = g[f"{key}_mean"].values, g[f"{key}_sd"].values
+            ax.errorbar(x, y, yerr=e, color=cs.C_FAM[f], lw=1.0, marker=cs.MK_FAM[f], ms=cs.MS_FAM[f],
+                        mfc=cs.C_FAM[f], mec="white", mew=0.35, elinewidth=0.5, capsize=0, zorder=4)
+            lo += list(y - e)
+            hi += list(y + e)
+        for dx, k, hollow in ((-0.2, "ste", False), (0.2, "sted", True)):
+            m, e = A[k][key]
+            ax.errorbar([X_STE3 + dx], [m], yerr=[e], color=cs.C_FAM["ste"], ls="none", marker="^",
+                        ms=cs.MS_FAM["ste"] + 0.4, mfc="white" if hollow else cs.C_FAM["ste"],
+                        mec=cs.C_FAM["ste"] if hollow else "white", mew=0.8 if hollow else 0.35, elinewidth=0.5,
+                        capsize=0, zorder=5)
+            lo.append(m - e)
+            hi.append(m + e)
+        if log:
+            ax.set_yscale("log")
+            nice_ylim(ax, lo + hi, pad=0.10, log=True)
+            l0, h0 = ax.get_ylim()
+            t = [c for c in (0.01, 0.02, 0.05, 0.1, 0.2, 0.5) if l0 <= c <= h0]
+            ax.yaxis.set_major_locator(FixedLocator(t[::2] if len(t) > 3 else t))
+            ax.yaxis.set_minor_locator(NullLocator())
+            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+        else:
+            nice_ylim(ax, lo + hi, pad=0.10)
+            ax.yaxis.set_major_locator(plt.MaxNLocator(3, prune="both"))
+        log2_axis(ax, show_labels=(ax is axes[1]))
+    if show_ylabel:
+        axes[0].set_ylabel("Signal gain β\n(O1-M)", labelpad=2)
+        axes[1].set_ylabel("Test nMSE\n(nominal)", labelpad=2)
+    axes[1].set_xlabel("Surrogate HWHM", labelpad=0.5)
+
+
+def b_data(p):
+    return cs.read(p, "e22_bestwidth_w16.csv", ["variant", "family", "rho", "best_hwhm"])
+
+
+def panel_b3(ax, d, p):
+    lev = np.array(LEVELS_B)
+    for variant, fams, det in (("standard_3seeds", cs.FAMS, False), ("detach_3seeds", ["tri", "atan"], True)):
+        for f in fams:
+            g = d[(d.variant == variant) & (d.family == f)].sort_values("rho")
+            y = np.array([int(np.argmin(np.abs(np.log2(np.where(np.isfinite(lev), lev, 1e9)) -
+                                               np.log2(h if np.isfinite(h) else 1e9)))) for h in g.best_hwhm.astype(float)])
+            y = y + DODGE_B[f]
+            c, mk = cs.C_FAM[f], cs.MK_FAM[f]
+            if det:
+                ax.plot(g.rho, y, drawstyle="steps-mid", color=c, lw=0.8, ls=cs.LS_DETACH, zorder=5,
+                        marker=mk, ms=cs.MS_FAM[f] * 0.9, mfc="white", mec=c, mew=0.7, markevery=4)
+            else:
+                ax.plot(g.rho, y, drawstyle="steps-mid", color=c, lw=1.0, zorder=4, marker=mk, ms=cs.MS_FAM[f],
+                        mfc=c, mec="white", mew=0.3, markevery=4)
+    n = len(lev)
+    ax.axhline(n - 1.5, color=cs.GRID, lw=0.6, zorder=1)
+    ax.set_ylim(-0.7, n - 0.3)
+    tk = [0, 2, 4, 6, 7, 8]
+    labs = {0: "1/16", 2: "1/4", 4: "1", 6: "4", 7: "16", 8: "STE"}
+    ax.yaxis.set_major_locator(FixedLocator(tk))
+    ax.yaxis.set_minor_locator(FixedLocator([1, 3, 5]))
+    ax.set_yticklabels([labs[t] for t in tk])
+    ax.grid(axis="y", which="major", visible=True)
+    ax.set_xlim(0.0, 1.2)
+    ax.text(0.97, 0.60, LAB_PLAT[p], transform=ax.transAxes, ha="right", va="center", fontsize=cs.FS_SMALL,
+            color=cs.INK2, zorder=9)
+
+
+E19_KEY = {"all-window": "win", "steL1": "steL1", "steL23": "steL23", "all-STE": "ste"}
+
+
+def e19_rows(p):
+    """Rows of results/<platform>/e19_placement.csv (seeds 0-2, one row per configuration; column 'config' starts
+    with all-window / steL1 / steL23 / all-STE) as {group key: {metric: (mean, sd)}}; {} if the file is absent."""
+    f = cs.RES / p / "e19_placement.csv"
+    if not f.exists():
+        return {}
+    t = pd.read_csv(f)
+    cols = {"beta": "beta", "fro": "W1_fro", "ratio": "bottom_over_top"}
+    out = {}
+    for _, r in t.iterrows():
+        key = E19_KEY.get(str(r["config"]).split(" ")[0])
+        if key is not None:
+            out[key] = {m: (float(r[f"{c}_mean"]), float(r[f"{c}_sd"])) for m, c in cols.items()}
+    return out
+
+
+def c_data(p, S):
+    cols = {"beta": "beta", "fro": "W1_fro", "ratio": "bottom_over_top"}
+
+    def pick(block, family, **kw):
+        d = S[(S.block == block) & (S.family == family)]
+        for k, v in kw.items():
+            d = d[np.isclose(d[k].astype(float), v)]
+        r = d.iloc[0]
+        return {m: (float(r[f"{c}_mean"]), float(r[f"{c}_sd"])) for m, c in cols.items()}
+
+    out = {"win": pick("w16", "tri", hwhm=0.25), "ste": pick("dm", "ste"), "sted": pick("w16d", "ste")}
+    out.update(e19_rows(p))  # window, STE in all layers and the two placements: same seeds 0-2 (E19)
+    return out
+
+
+def panel_c3(axes, C):
+    metrics = [("beta", "Signal gain\n\u03b2 (O1-M)", False), ("fro", "Layer-1\n$\\|W_1\\|_F$", True),
+               ("ratio", "Low/high-var.\nresponse", False)]
+    n = len(GROUPS_C)
+    ypos = {k: n - 1 - i for i, (k, _) in enumerate(GROUPS_C)}
+    missing = [k for k, _ in GROUPS_C if not all(k in C[p] for p in PLATS3)]
+    for ax, (m, lab, log) in zip(axes, metrics):
+        vals = []
+        for p in PLATS3:
+            for k, _ in GROUPS_C:
+                if k not in C[p]:
+                    continue
+                mean, sd = C[p][k][m]
+                col = C_GROUP[k]
+                hollow = (k == "sted")
+                dy = 0.17 if p == "sarcos" else -0.17
+                ax.plot([mean - sd, mean + sd], [ypos[k] + dy] * 2, color=col, lw=0.8, solid_capstyle="butt", zorder=3)
+                ax.plot([mean], [ypos[k] + dy], ls="none", marker=MK_PLAT[p], ms=3.6, mfc="white" if hollow else col,
+                        mec=col, mew=0.8, zorder=4)
+                vals += [mean - sd, mean + sd]
+        if log:
+            ax.set_xscale("log")
+            ax.set_xlim(min(vals) / 1.5, max(vals) * 1.5)
+            ax.xaxis.set_major_locator(FixedLocator([10, 100]))
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
+        else:
+            span = max(vals) - min(vals)
+            ax.set_xlim(min(vals) - 0.08 * span, max(vals) + 0.08 * span)
+            ax.xaxis.set_major_locator(plt.MaxNLocator(3, prune="both"))
+        ax.set_ylim(-0.6, n - 0.4)
+        ax.set_yticks([ypos[k] for k, _ in GROUPS_C])
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel(lab, labelpad=1)
+    axes[0].set_yticklabels([lab for _, lab in GROUPS_C])
+    for ax in axes[1:]:
+        ax.set_yticklabels([])
+    for k in missing:  # reserved rows of the E19 experiment (filled in once the E19 rows exist)
+        axes[1].text(0.5, ypos[k], "E19 pending", transform=axes[1].get_yaxis_transform(), ha="center",
+                     va="center", fontsize=cs.FS_SMALL, color=cs.MUTED, style="italic")
+    return missing
+
+
+def make():
+    cs.apply_style()
+    S = {p: summary(p) for p in PLATS3}
+    A = {p: a_data(p, S[p]) for p in PLATS3}
+    B = {p: b_data(p) for p in PLATS3}
+    C = {p: c_data(p, S[p]) for p in PLATS3}
+
+    W, H = cs.DOUBLE_COL, FIG_H
     fig = plt.figure(figsize=(W, H))
 
     def axr(x0, y0, w, h):
         return fig.add_axes([x0 / W, y0 / H, w / W, h / H])
 
-    # geometry (inches)
-    colx_a, colx_b, wab = [0.42, 2.03], [4.03, 5.66], 1.30
-    top, hs, gs = 2.72, 0.325, 0.04            # three strips per column in (a) and (b)
-    bot, h2 = 0.27, 0.96                        # bottom row (c, d)
-    colx_c, wc = [0.42, 2.07], 1.25
-    x17, w17, h17, g17 = 3.98, 1.17, 0.37, 0.12
-    x18, w18 = 5.62, 1.43
-
-    legend_top(fig, W, H, 2.925)
-
-    def strip(x, i):
-        return axr(x, top - (i + 1) * hs - i * gs, wab, hs)
+    bot, top_ = 0.50, 2.38                       # axes bottom and top (inches)
+    hh, gap = 0.90, 0.12                         # strip height and gap of the two-strip panels
+    xa, wa, ga = 0.56, 0.84, 0.30                # (a): two platform columns
+    xb, wb = 3.30, 1.15                          # (b)
+    xc, wc, gc = 5.20, 0.56, 0.09                # (c): three metric columns
 
     # (a)
-    best = {}
-    for j, p in enumerate(PLATS):
-        A = [strip(colx_a[j], i) for i in range(3)]
-        best[(p, "N")] = panel_a(A, data[p]["M"], p)
-        for i, ax in enumerate(A):
-            width_axis(ax, show_labels=(i == 2))
-            trim_ticks(ax)
-        A[0].set_title(cs.PLATFORM_NAME[p], fontsize=cs.FS, color=cs.INK, pad=2)
-        A[2].set_xlabel("HWHM", labelpad=0.5)
-    cs.fig_label(fig, "a", 0.0 / W, (top + 0.15) / H)
-
+    for j, p in enumerate(PLATS3):
+        x0 = xa + j * (wa + ga)
+        axt = axr(x0, top_ - hh, wa, hh)
+        axb_ = axr(x0, top_ - 2 * hh - gap, wa, hh)
+        panel_a3([axt, axb_], A[p], show_ylabel=(j == 0))
+        axt.set_title(cs.PLATFORM_NAME[p], fontsize=cs.FS, color=cs.INK, pad=2)
+    cs.fig_label(fig, "a", 0.0 / W, (top_ + 0.20) / H)
     # (b)
-    for j, p in enumerate(PLATS):
-        for i, lev in enumerate(["O1-L", "O1-M", "O1-H"]):
-            ax = strip(colx_b[j], i)
-            if _cond(p, lev) is None:
-                ax.axis("off")
-                ax.text(0.5, 0.5, "no O1-L condition on SARCOS", transform=ax.transAxes, ha="center",
-                        va="center", fontsize=cs.FS, color=cs.MUTED)
-                continue
-            best[(p, lev)] = panel_b(ax, data[p]["M"], p, lev)
-            width_axis(ax, show_labels=(i == 2))
-            trim_ticks(ax)
-            corner(ax, rf"{lev}, $\rho$ = {RHO[p][lev]:g}", loc="ul")
-            if i == 0:
-                ax.set_title(cs.PLATFORM_NAME[p], fontsize=cs.FS, color=cs.INK, pad=2)
-            if i == 2:
-                ax.set_xlabel("HWHM", labelpad=0.5)
-            if j == 0 and i == 1:
-                ax.set_ylabel("Test nMSE", labelpad=2)
-    cs.fig_label(fig, "b", (colx_b[0] - 0.48) / W, (top + 0.15) / H)
-
+    for i, p in enumerate(PLATS3):
+        ax = axr(xb, top_ - (i + 1) * hh - i * gap, wb, hh)
+        panel_b3(ax, B[p], p)
+        if i == 1:
+            ax.set_xlabel(r"Noise level $\rho$", labelpad=0.5)
+        else:
+            ax.set_xticklabels([])
+            ax.set_ylabel("Best single width (HWHM)", labelpad=2)
+    cs.fig_label(fig, "b", (xb - 0.60) / W, (top_ + 0.20) / H)
     # (c)
-    rhos, meds = {}, {}
-    for j, p in enumerate(PLATS):
-        ax = axr(colx_c[j], bot, wc, h2)
-        rhos[p] = panel_c(ax, data[p]["F"], p)
-        ax.set_title(f"{cs.PLATFORM_SHORT[p]}: " + rf"$\rho_s$ = {rhos[p][0]:.2f} all, "
-                     f"{rhos[p][1]:.2f} win.", fontsize=cs.FS, color=cs.INK, pad=2)
-        ax.set_xlabel("Predicted flip rate (Lemma 2)", labelpad=0.5)
-        if j == 0:
-            ax.set_ylabel("Measured flip rate", labelpad=2)
-        l, b, w, h = INSET_C[p]
-        ins = axr(colx_c[j] + l * wc, bot + b * h2, w * wc, h * h2)
-        meds[p] = inset_snr(ins, data[p]["snr"])
-    cs.fig_label(fig, "c", 0.0 / W, (bot + h2 + 0.19) / H)
+    axes_c = [axr(xc + k * (wc + gc), bot, wc, top_ - bot) for k in range(3)]
+    missing = panel_c3(axes_c, C)
+    cs.fig_label(fig, "c", (xc - 0.72) / W, (top_ + 0.20) / H)
 
-    # (d) left: E17 (two stacked strips sharing the x categories)
-    E = {p: data[p]["E17"] for p in PLATS}
-    ax_r = axr(x17, bot + h2 - h17, w17, h17)
-    ax_R = axr(x17, bot + h2 - 2 * h17 - g17 + 0.07, w17, h17)
-    panel_d_e17(ax_r, ax_R, E)
-    legend_e17(ax_r)
-    # (d) right: E18, simulated arm
-    P = {}
-    p = "sim"
-    ax = axr(x18, bot, w18, h2)
-    P[p] = panel_d_e18(ax, data[p]["M"], data[p]["S"], p)
-    corner(ax, "E18, arm, O1-M", loc="ul")
-    legend_mlp(fig, W, H, x18 + w18 + 0.05, bot + h2 + 0.06)
-    ax.set_xlabel(r"Signal gain $\beta$", labelpad=0.5)
-    ax.set_ylabel(r"$\|\nu\|^2$", labelpad=1)
-    cs.fig_label(fig, "d", (x17 - 0.42) / W, (bot + h2 + 0.19) / H)
-
+    # legends: families (a, b), platforms (c)
+    def fam_h(f):
+        return Line2D([], [], color=cs.C_FAM[f], lw=1.0, marker=cs.MK_FAM[f], ms=cs.MS_FAM[f], mec="white", mew=0.35)
+    h = [fam_h(f) for f in cs.FAMS]
+    h += [Line2D([], [], ls="none", color=cs.C_FAM["ste"], marker="^", ms=cs.MS_FAM["ste"], mec="white", mew=0.35),
+          Line2D([], [], ls="none", color=cs.C_FAM["ste"], marker="^", ms=cs.MS_FAM["ste"], mfc="white", mew=0.8),
+          Line2D([], [], color=cs.INK2, lw=0.8, ls=cs.LS_DETACH, marker="o", ms=3.0, mfc="white", mew=0.7)]
+    lab = [FAM_LAB3[f] for f in cs.FAMS] + ["STE", "STE, detached reset", "dashed: detached reset (b)"]
+    fig.legend(h, lab, ncol=len(h), frameon=False, handlelength=1.4, columnspacing=0.8, handletextpad=0.3,
+               fontsize=cs.FS, loc="center left", bbox_to_anchor=(0.0 / W, (H - 0.12) / H), borderaxespad=0)
+    hp = [Line2D([], [], ls="none", marker=MK_PLAT[p], ms=3.6, mfc=cs.INK2, mec=cs.INK2, mew=0.8) for p in PLATS3]
+    axes_c[-1].legend(hp, [LAB_PLAT[p] for p in PLATS3], loc="lower right", bbox_to_anchor=(1.0, 1.01), ncol=2,
+                      frameon=False, handlelength=0.8, columnspacing=0.8, handletextpad=0.25, fontsize=cs.FS,
+                      borderaxespad=0)
     cs.savefig(fig, "fig3")
-    report(data, best, rhos, meds, E, P)
-    return data, best, rhos, meds, E, P
-
-
-def report(data, best, rhos, meds, E, P):
-    print("\n--- values drawn ---")
-    for p in PLATS:
-        M = data[p]["M"]
-        print(f"[{p}] r_src = {sorted(M.r_src.unique())}; summary check {data[p]['check']:.1e}")
-        for lev in LEVELS:
-            if (p, lev) in best:
-                print(f"  (b) {lev}: lowest mean nMSE {best[(p, lev)][0]:.4f} at {best[(p, lev)][2]}")
-        ra, rw, n, nw = rhos[p]
-        print(f"  (c) Spearman all {ra:.3f} (n={n}), windows {rw:.3f} (n={nw}); "
-              f"median SNR window {meds[p][0]:.2f} (n={meds[p][2]} members), STE {meds[p][1]:.2f} (n={meds[p][3]})")
-        for (h, pl), v in E[p].items():
-            print(f"  (d) E17 HWHM {h:g} {pl:>3}: dr {v['dr']:+.4f}+-{v['dr_sd']:.4f}  "
-                  f"dR(O1-M) {v['dR']:+.4f}+-{v['dR_sd']:.4f}  n={v['n']}")
-        if p not in P:
-            continue
-        pp = P[p]
-        print(f"  (d) E18 base {np.round(pp['base'], 3)}, mem end {np.round(pp['mem'][-1], 3)}, "
-              f"aug end {np.round(pp['aug'][-1], 3)}, B-A {np.round(pp['ba'], 3)}, STE {np.round(pp['ste'], 3)}")
-    for n_ in NOTES:
-        print("note:", n_)
+    print("(c) groups without data (E19):", missing or "none")
+    return fig
 
 
 if __name__ == "__main__":
-    main()
+    make()

@@ -1,29 +1,39 @@
-"""Fig. 6 (fig:task): the task layer of the simulated arm at O1-M (E27-E29), one row of three panels.
+"""Fig. 5 (fig:task; file fig5.pdf, formerly Fig. 6): the task layer of the simulated arm at O1-M (E27-E29).
 
+One row of three panels, 7.16 x 2.6 in.
 (a) Spurious interaction torque after a causal first-order low-pass at cutoff fc (E27, zero-cost part,
     40 test trajectories without interaction): filtered nMSE (mean over joints of the per-joint normalized
-    MSE, e27_filtered_fine.csv) minus that of the seed dictionary D-S, against fc (log axis, 2-40 Hz).
-    Per seed the mean over the calibration groups, then the mean over five seeds. Markers on the zero line:
-    crossings with D-S, the 'nmse' rows of e27_crossing.csv (seed == 'mean', fc_cross_measured), printed in
-    the legend; open circle: D-S + estimator falls below the MLP (same file, pair (D-S|est:W-Q5, B-N)).
-(b) Left, interaction-torque estimation with external torques (E27 new simulation, e27_ext_summary.csv,
-    cond O1M, filter 5Hz, joint 'all', seed 'mean'): estimation-error RMSE (rmse_err, N m) and sample-level
-    AUC, bars = min-max over seeds; filled, acceleration setting (a); open, setting (b).
-    Right, admittance drift (E28, e28_paired.csv, drift_final_max, free episodes): candidate minus D-S with
-    the 95% two-way bootstrap interval; filled, c_bd 50 with noisy feedback; open, c_bd 20 with true-state
+    MSE, e27_filtered_fine.csv) minus that of the seed average D-S (zero line), against fc (log axis, 2-40 Hz).
+    Curves: MLP, surrogate average D-M, D-S + null, D-S + input estimator. Per seed the mean over the
+    calibration groups, then the mean over five seeds.
+    Filled marker = measured crossing with D-S ('nmse' rows of e27_crossing.csv, seed == 'mean',
+    fc_cross_measured); black filled circle = measured point where D-S + estimator falls below the MLP
+    (pair D-S|est:W-Q5 vs B-N). Hollow tick = cutoff predicted from the slow and white parts of the residual
+    through L_eq (fc_cross_pred_cont of the same e27_crossing.csv rows, nmse, cond O1M, seed 'mean':
+    null 21.3, D-M 20.9, D-S + estimator 13.2, estimator against the MLP 12.2 Hz; computed from the measured
+    slow and white parts, i.e. not a pre-run value). Light vertical band = interval 12-21 Hz of the preregistered
+    hypothesis H12 (prereg/hypotheses.md; the preregistration records only this interval).
+(b) Six candidates in rows (grey band: reference group = not attenuating, e27_candidates.json: exact inverse
+    dynamics, MLP, seed average D-S; attenuating = the other three).  Left, interaction-torque estimation
+    with external torques (E27 new simulation, e27_ext_summary.csv, cond O1M, filter 5Hz, joint 'all',
+    seed 'mean'): estimation-error RMSE (rmse_err, N m) and sample-level AUC, bars = min-max over seeds;
+    filled, true acceleration; open, acceleration from noisy velocity.
+    Right, admittance drift (E28, e28_paired.csv, drift_final_max, free episodes): candidate minus D-S with the
+    95% two-way bootstrap interval; filled, c_bd 50 with noisy feedback; open, c_bd 20 with true-state
     feedback ('@true-fb'); off-scale values as arrows.
 (c) Task-weighted prediction of the tracking RMSE against the measured RMSE (E29, e29_taskweighted.csv,
     cond O1M, seed 'mean', true-state feedback): pred_joint (filled) and pred_cg (open) joined per model;
     Spearman correlations from e29_taskweighted_meta.json; grey, the other E13 models.
-One legend below the row identifies the candidates in all panels (colours, line styles and markers from
-common_style.TASK; the panel uses shorter names than TASK['label']).
-Run:  python fig6_task.py      (writes build/fig/fig6.pdf; SNN29_PNG=<dir> also writes a PNG)
+One legend below the row names the candidates (colours, line styles and markers from common_style.TASK).
+Run:  python fig6_task.py      (writes build/fig/fig5.pdf; SNN29_PNG=<dir> also writes a PNG)
 """
 import json
 
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.legend_handler import HandlerTuple
+from matplotlib.patches import Rectangle
 
 import common_style as cs
 
@@ -33,25 +43,34 @@ cs.FS_PANEL = 7.5
 REF = "D-S:W-Q5"
 COND = "O1M"
 FC_RANGE = (2.0, 40.0)
-FIG_H = 2.8
+FIG_H = 2.6
+GREY_BAND = "#efeee9"
 
-SHORT = {"ID-exact": "Exact ID", "B-N": "MLP", "B-N|est": "MLP + est.", "B-A": "B-A", "D-S:W-Q5": "D-S",
-         "D-M:W-Q5": "D-M", "D-M:W-S": "D-M single", "D-S+null:W-Q5": "D-S + null", "D-S|est:W-Q5": "D-S + est.",
-         "D-S:e21-W3": "D-S, E21 W3", "D-M:e21-W3": "D-M, E21 W3"}
+NAME = {"ID-exact": "exact inverse dynamics", "B-N": "MLP", "D-S:W-Q5": "seed average",
+        "D-M:W-Q5": "surrogate average", "D-S+null:W-Q5": "D-S + null", "D-S|est:W-Q5": "D-S + input estimator"}
 
-# (a) curves; crossing partner whose value is printed in the legend
-A_CANDS = ["B-N", "D-M:W-Q5", "D-S:e21-W3", "D-S+null:W-Q5", "D-S|est:W-Q5", "B-N|est", "B-A"]
+# (a) curves (reference D-S = zero line); crossing partner of the estimator
+A_CANDS = ["B-N", "D-M:W-Q5", "D-S+null:W-Q5", "D-S|est:W-Q5"]
 A_EXTRA = ("D-S|est:W-Q5", "B-N")
 A_BANDS = [((2.0, 5.0), "intention"), ((20.0, 40.0), "contact")]
-# (b) rows from top to bottom; drift settings (c_bd, candidate suffix, filled marker, legend text)
-B_CANDS = ["ID-exact", "B-N", "D-S:W-Q5", "D-M:W-Q5", "B-A", "D-S:e21-W3", "D-M:e21-W3", "D-S+null:W-Q5",
-           "B-N|est", "D-S|est:W-Q5"]
-B_DRIFT = [(50.0, "", True, r"$B_d=50\,s_l$"), (20.0, "@true-fb", False, r"$B_d=20\,s_l$, true state")]
+C_PREREG = "#dbe5f1"  # pale blue-grey band (darker than the context bands in greyscale)
+PREREG = (12.0, 21.0)  # preregistered interval of H12 (Hz), prereg/hypotheses.md
+# vertical placement of the hollow predicted tick relative to the measured marker (data units of the y axis);
+# staggered so that the neighbouring ~21/21 Hz and ~13/12 Hz ticks do not collide
+TICK_DY = {("D-S+null:W-Q5", REF): +0.011, ("D-M:W-Q5", REF): -0.011, ("D-S|est:W-Q5", REF): +0.011,
+           ("D-S|est:W-Q5", "B-N"): -0.011}
+TICK_H = 0.018
+# (b) rows from top to bottom; reference group (grey band) first, then attenuating candidates
+B_CANDS = ["ID-exact", "B-N", "D-S:W-Q5", "D-M:W-Q5", "D-S+null:W-Q5", "D-S|est:W-Q5"]
+B_REFERENCE = 3  # number of reference rows
+B_DRIFT = [(50.0, "", True, "drift, noisy feedback"), (20.0, "@true-fb", False, "drift, true-state feedback")]
 B_XMAX = 0.85
 # (c) coloured models (the other E13 models in grey)
-C_KEY = ["B-N", "D-S:W-Q5", "D-M:W-S", "D-M:W-Q5", "B-A", "D-S+null:W-Q5", "B-N|est", "D-S|est:W-Q5"]
-# shared legend, column-major in three rows
-LEG = ["D-S:W-Q5", "B-N", "D-M:W-Q5", "D-M:W-S", "B-A", "D-S:e21-W3", "D-S+null:W-Q5", "D-S|est:W-Q5", "B-N|est"]
+C_KEY = ["B-N", "D-S:W-Q5", "D-M:W-Q5", "D-S+null:W-Q5", "D-S|est:W-Q5"]
+# shared legend (column-major, two rows)
+LEG = ["D-S:W-Q5", "B-N", "D-M:W-Q5", "D-S+null:W-Q5", "D-S|est:W-Q5"]
+LEG_LABEL = {"D-S:W-Q5": "seed average (D-S), zero line", "B-N": "MLP", "D-M:W-Q5": "surrogate average (D-M)",
+             "D-S+null:W-Q5": "D-S + null", "D-S|est:W-Q5": "D-S + input estimator"}
 
 
 def ax_in(fig, l, b, w, h):
@@ -73,9 +92,12 @@ def load_a():
     fi = fi[fi.cond == COND]
     per_seed = fi.groupby(["candidate", "seed", "fc"], as_index=False)["nmse"].mean()
     curve = per_seed.groupby(["candidate", "fc"])["nmse"].mean().unstack("fc")
-    cr = cs.read("sim", "e27_crossing.csv", ["cond", "a", "b", "metric", "seed", "fc_cross_measured"])
+    cr = cs.read("sim", "e27_crossing.csv", ["cond", "a", "b", "metric", "seed", "fc_cross_measured",
+                                              "fc_cross_pred_cont"])
     cr = cr[(cr.cond == COND) & (cr.metric == "nmse") & (cr.seed.astype(str) == "mean")]
-    return curve, {(r.a, r.b): float(r.fc_cross_measured) for _, r in cr.iterrows()}
+    cross = {(r.a, r.b): float(r.fc_cross_measured) for _, r in cr.iterrows()}
+    pred = {(r.a, r.b): float(r.fc_cross_pred_cont) for _, r in cr.iterrows()}
+    return curve, cross, pred
 
 
 def load_b():
@@ -96,7 +118,14 @@ def load_c():
 
 
 # ----------------------------------------------------------------------------- (a)
-def panel_a(ax, curve, cross):
+def tick(ax, fc, yc, color):
+    """Hollow tick: a narrow open rectangle centred at (fc, yc) -- cutoff predicted before the run."""
+    w = 0.018  # half width in ln(fc)
+    ax.add_patch(Rectangle((fc * np.exp(-w), yc - TICK_H / 2), fc * (np.exp(w) - np.exp(-w)), TICK_H,
+                           facecolor="white", edgecolor=color, lw=0.8, zorder=5))
+
+
+def panel_a(ax, curve, cross, pred):
     fc_all = curve.columns.values.astype(float)
     sel = (fc_all >= FC_RANGE[0] * 0.999) & (fc_all <= FC_RANGE[1] * 1.001)
     fc = fc_all[sel]
@@ -105,19 +134,25 @@ def panel_a(ax, curve, cross):
         ax.axvspan(lo, hi, color="#f1f0eb", lw=0, zorder=0)
         ax.text(np.sqrt(lo * hi), 0.975, name, transform=ax.get_xaxis_transform(), ha="center", va="top",
                 fontsize=cs.FS_SMALL, color=cs.INK2)
+    ax.axvspan(*PREREG, color=C_PREREG, lw=0, zorder=0.5)
     ax.axhline(0, color=cs.TASK[REF]["color"], lw=1.3, zorder=1)
     diffs = {}
     for cand in A_CANDS:
         st = cs.task_style(cand)
         diffs[cand] = curve.loc[cand].values[sel] - ref
         ax.plot(fc, diffs[cand], color=st["color"], ls=st["ls"], lw=1.0, zorder=3)
-        if (cand, REF) in cross:
-            ax.plot([cross[(cand, REF)]], [0.0], ls="none", zorder=6, **mstyle(st, ms=4.2))
+        if (cand, REF) in cross and cand != "B-N":
+            ax.plot([cross[(cand, REF)]], [0.0], ls="none", zorder=6, **mstyle(st, filled=True, ms=4.2))
+            tick(ax, pred[(cand, REF)], TICK_DY[(cand, REF)], st["color"])
     a, b = A_EXTRA
     if (a, b) in cross:
         fx = cross[(a, b)]
         yx = np.interp(np.log(fx), np.log(fc), diffs[b])
-        ax.plot([fx], [yx], ls="none", marker="o", ms=6.0, mfc="none", mec=cs.INK, mew=0.8, zorder=7)
+        ax.plot([fx], [yx], ls="none", marker="o", ms=4.0, mfc=cs.INK, mec="white", mew=0.5, zorder=7)
+        tick(ax, pred[(a, b)], yx + TICK_DY[(a, b)], cs.INK)
+        ax.annotate("D-S + est. vs MLP", (fx, yx), xytext=(fx * 1.02, -0.058), textcoords="data", ha="right",
+                    va="center", fontsize=cs.FS_SMALL, color=cs.INK, zorder=8,
+                    arrowprops=dict(arrowstyle="-", color=cs.MUTED, lw=0.5, shrinkA=1, shrinkB=3))
     ax.set_xscale("log")
     ax.set_xlim(*FC_RANGE)
     ax.set_xticks([2, 5, 10, 20, 40])
@@ -125,9 +160,9 @@ def panel_a(ax, curve, cross):
     ax.minorticks_off()
     ax.set_ylim(-0.095, 0.088)
     ax.set_yticks([-0.08, -0.04, 0.0, 0.04, 0.08])
-    ax.set_yticklabels(["\u22120.08", "\u22120.04", "0", "0.04", "0.08"])
+    ax.set_yticklabels(["−0.08", "−0.04", "0", "0.04", "0.08"])
     ax.set_xlabel("Low-pass cutoff $f_c$ (Hz)")
-    ax.set_ylabel("Spurious torque, nMSE minus D-S")
+    ax.set_ylabel("Spurious torque, nMSE minus seed avg.", labelpad=1.5)
 
 
 # ----------------------------------------------------------------------------- (b)
@@ -165,17 +200,26 @@ def panel_b(ax_e, ax_auc, ax_d, ex, pr):
                 continue
             dot_row(ax_d, ypos[c] + dy, r["diff"], r.ci_lo, r.ci_hi, st, filled)
     ax_d.axvline(0, color=cs.MUTED, lw=0.8, zorder=1)
+    top_ref, bot_ref = n - 0.4, n - B_REFERENCE - 0.5  # grey band: reference rows
     for ax in (ax_e, ax_auc, ax_d):
+        ax.axhspan(bot_ref, top_ref, color=GREY_BAND, lw=0, zorder=0)
+        ax.axhline(bot_ref, color=cs.GRID, lw=0.6, zorder=0)
         ax.set_ylim(-0.6, n - 0.4)
         ax.set_yticks([ypos[c] for c in rows])
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
-    ax_e.set_yticklabels([SHORT[c] for c in rows])
+    ax_e.set_yticklabels([NAME[c] for c in rows])
     for ax in (ax_auc, ax_d):
         ax.set_yticklabels([])
-    ax_e.set_xlabel("Error at 5 Hz (N·m)")
-    ax_auc.set_xlabel("AUC")
-    ax_d.set_xlabel("Drift minus D-S (rad)")
+    # group captions at the right edge of the drift panel
+    tr = ax_d.get_yaxis_transform()
+    ax_d.text(1.07, (n - 0.4 + bot_ref) / 2, "reference", transform=ax_d.transAxes if False else tr, rotation=270,
+              ha="left", va="center", fontsize=cs.FS_SMALL, color=cs.INK2, clip_on=False)
+    ax_d.text(1.07, (bot_ref - 0.6) / 2, "attenuating", transform=tr, rotation=270, ha="left", va="center",
+              fontsize=cs.FS_SMALL, color=cs.INK2, clip_on=False)
+    ax_e.set_xlabel("Torque error\n(N$\\cdot$m, 5 Hz)", labelpad=1.5, linespacing=0.95)
+    ax_auc.set_xlabel("AUC\n ", labelpad=1.5, linespacing=0.95)
+    ax_d.set_xlabel("Drift minus\nseed avg. (rad)", labelpad=1.5, linespacing=0.95)
     ax_e.set_xlim(1.0, 2.45)
     ax_e.set_xticks([1.0, 1.5, 2.0])
     ax_auc.set_xlim(0.785, 0.89)
@@ -183,12 +227,12 @@ def panel_b(ax_e, ax_auc, ax_d, ex, pr):
     ax_d.set_xlim(-0.3, B_XMAX)
     ax_d.set_xticks([0, 0.4, 0.8])
     g = dict(color=cs.INK2, ls="none", marker="o", ms=3.8, mec=cs.INK2, mew=0.8)
-    hs = [Line2D([], [], mfc=cs.INK2, label=r"true $\ddot q$", **g),
-          Line2D([], [], mfc="white", label=r"$\ddot q$ from noisy $\dot q$", **g)]
-    ax_e.legend(handles=hs, loc="lower left", bbox_to_anchor=(-0.05, 1.0), ncol=1, frameon=False, borderaxespad=0.1,
+    hs = [Line2D([], [], mfc=cs.INK2, label="true acceleration", **g),
+          Line2D([], [], mfc="white", label="accel. from noisy velocity", **g)]
+    ax_e.legend(handles=hs, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=1, frameon=False, borderaxespad=0.1,
                 handletextpad=0.2, labelspacing=0.15)
     hd = [Line2D([], [], mfc=cs.INK2 if f else "white", label=lab, **g) for (_, _, f, lab) in B_DRIFT]
-    ax_d.legend(handles=hd, loc="lower left", bbox_to_anchor=(-0.05, 1.0), ncol=1, frameon=False, borderaxespad=0.1,
+    ax_d.legend(handles=hd, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=1, frameon=False, borderaxespad=0.1,
                 handletextpad=0.2, labelspacing=0.15)
 
 
@@ -218,45 +262,53 @@ def panel_c(ax, tw, rho):
     ax.set_ylabel("Measured RMSE (mrad)")
     g = dict(color=cs.INK2, ls="none", marker="o", ms=3.8, mec=cs.INK2, mew=0.8)
     hs = [Line2D([], [], mfc=cs.INK2, label=f"per joint, {rho['joint']:+.2f}", **g),
-          Line2D([], [], mfc="white", label=f"joint loop, {rho['cg']:+.2f}", **g)]
+          Line2D([], [], mfc="white", label=f"joint loop, {rho['cg']:+.2f}", **g),
+          Line2D([], [], color=cs.MUTED, ls="none", marker="o", ms=3.0, mfc=cs.MUTED, mec=cs.MUTED,
+                 label="other models")]
     ax.legend(handles=hs, loc="lower right", frameon=False, borderaxespad=0.1, handletextpad=0.2,
               title=r"Spearman $\rho_s$", title_fontsize=cs.FS, alignment="left", labelspacing=0.15)
 
 
-def shared_legend(fig, cross):
-    hs = []
+def shared_legend(fig):
+    hs, labs = [], []
     for c in LEG:
         st = cs.task_style(c)
-        lab = SHORT[c]
-        if (c, REF) in cross:
-            lab += f" ({cross[(c, REF)]:.1f} Hz)"
-        hs.append(Line2D([], [], color=st["color"], ls=st["ls"], lw=1.4 if c == REF else 1.0, label=lab,
-                         **mstyle(st, ms=4.0)))
-    fig.legend(handles=hs, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=5, frameon=False, handlelength=2.6,
-               columnspacing=1.2, handletextpad=0.4, labelspacing=0.15, borderaxespad=0.0)
+        hs.append(Line2D([], [], color=st["color"], ls=st["ls"], lw=1.4 if c == REF else 1.0,
+                         **mstyle(st, filled=True, ms=4.0)))
+        labs.append(LEG_LABEL[c])
+    meas = Line2D([], [], ls="none", marker="o", ms=4.0, mfc=cs.INK2, mec=cs.INK2, mew=0.8)
+    pred = Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=cs.INK2, lw=0.8)
+    hs.append((meas, pred))
+    labs.append("measured / predicted from slow and white parts")
+    hs.append(Rectangle((0, 0), 1, 1, facecolor=C_PREREG, edgecolor="none"))
+    labs.append("preregistered interval")
+    fig.legend(hs, labs, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=4, frameon=False, handlelength=2.6,
+               columnspacing=1.3, handletextpad=0.4, labelspacing=0.15, borderaxespad=0.0,
+               handler_map={tuple: HandlerTuple(ndivide=None, pad=0.25)})
 
 
 def main():
     cs.apply_style()
-    curve, cross = load_a()
+    curve, cross, pred = load_a()
     ex, pr = load_b()
     tw, rho = load_c()
     fig = plt.figure(figsize=(cs.DOUBLE_COL, FIG_H))
-    yb, h = 0.58, 1.88
-    ax_a = ax_in(fig, 0.50, yb, 1.66, h)
-    panel_a(ax_a, curve, cross)
-    ax_e = ax_in(fig, 2.98, yb, 0.70, h)
-    ax_auc = ax_in(fig, 3.75, yb, 0.48, h)
-    ax_d = ax_in(fig, 4.30, yb, 0.78, h)
+    yb, h = 0.66, 1.52
+    ax_a = ax_in(fig, 0.52, yb, 1.62, h)
+    panel_a(ax_a, curve, cross, pred)
+    ax_e = ax_in(fig, 3.30, yb, 0.62, h)
+    ax_auc = ax_in(fig, 3.99, yb, 0.46, h)
+    ax_d = ax_in(fig, 4.52, yb, 0.72, h)
     panel_b(ax_e, ax_auc, ax_d, ex, pr)
-    ax_c = ax_in(fig, 5.62, yb, 1.48, h)
+    ax_c = ax_in(fig, 5.85, yb, 1.25, h)
     panel_c(ax_c, tw, rho)
-    shared_legend(fig, cross)
-    top = (yb + h + 0.34) / FIG_H
+    shared_legend(fig)
+    top = (yb + h + 0.40) / FIG_H
     cs.fig_label(fig, "a", 0.01 / cs.DOUBLE_COL, top)
-    cs.fig_label(fig, "b", 2.22 / cs.DOUBLE_COL, top)
-    cs.fig_label(fig, "c", 5.20 / cs.DOUBLE_COL, top)
-    cs.savefig(fig, "fig6")
+    cs.fig_label(fig, "b", 2.38 / cs.DOUBLE_COL, top)
+    cs.fig_label(fig, "c", 5.40 / cs.DOUBLE_COL, top)
+    ax_a.set_title("Spurious torque after a low-pass filter", loc="left", fontsize=cs.FS, pad=3)
+    cs.savefig(fig, "fig5")
 
 
 if __name__ == "__main__":
