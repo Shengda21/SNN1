@@ -4,6 +4,7 @@ English | [中文](README_zh.md)
 
 This directory holds the training, analysis, simulation, and figure code of the paper and its supplementary material.
 It extends the earlier release (experiments E00-E14: `common/`, `sarcos/`, `sim/`, `run_*.py`, `analysis_*.py`, and so on) with the experiments **E15-E29**. The new files carry the prefixes `e15_` to `e29_` and `e2x_`, plus `theory_selfcheck.py`. No file of the earlier release is modified; the new scripts import its modules (`common/`, `sim/`, `sarcos/`) and read its frozen members.
+The Neurocomputing version adds the experiments **E30-E38** (prefixes `e30_` to `e38_`, plus `e34_e38_adapter.py`) and the independent verification in `verify/`; its figures and tables are built by `figures/make_all_nc.sh`.
 The supplementary material refers to file names only through this README.
 
 ## Environment
@@ -21,6 +22,8 @@ Seed rules of the new experiments:
 - **E19 placement members** (`w19_steL1_s*`, `w19_steL23_s*`) follow the E16-E18 rule: seeds 0, 1, 2 are the torch seed, so each member has the initialization and batch order of the all-window member `w16_tri_h0.25_s<seed>` and of the all-STE member `dm_ste_s<seed>`. The reset is the original (not detached) one.
 - **E21-E26**: the paired-noise grid draws one standard-normal array per role (seeds `dev` 2901, `cal` 2902, `test` 2903, `cal_P1` 2904, `test_P1` 2905; `e2x_common.XI_SEED`) and scales it by `rho`. The conditions of the earlier release are regenerated with `apply_condition` and are identical to the stored predictions. Frozen members: seeds 0-4 (also for the pools of the augmented network in `e21_pool_aug.py`). Cluster bootstrap over training seed and test unit, 1000 resamples by default.
 - **E27-E29**: calibration uses the groups 0-2 of 10 trajectories (as E13); the frozen members have seeds 0-4. The external-torque records of E27 use the reference trajectories of the test role (seed 400), the event seed 2701, and the observation-noise seed 2702; the intention trajectories of E28 use seed 2801.
+
+- **E30-E38**: the bootstrap of E31 and E32 uses 10,000 replicates of the shared-index two-level resampling (outer seed x unit) with seeds 31001 and 32001. E37 trains seeds 0-4 per cell; each seed is the torch seed, as in E16-E18. E38 uses only new seeds: the 40 new simulated test trajectories (trajectory seed 70001), the test-noise stream of the simulation (70101), and ten noise realizations on the fixed official SARCOS test rows (70201-70210); the noise streams are `SeedSequence` lists that cannot coincide with any scalar seed of the earlier code (`e38_data.py`).
 
 ## Layout
 
@@ -53,6 +56,16 @@ Paths are relative to this directory unless stated otherwise. The scripts expect
 | `e27_gen_ext.py`, `e27_filtered.py`, `e27_ext_eval.py`, `e27_ext_summarize.py`, `e27_summarize_all.py` | external-torque records; filtered spurious torque; evaluation on the external-torque records; collection of the key numbers of E27-E29 |
 | `e28_admittance.py`, `e28_summarize.py`, `e28_followup.sh`, `e28_followup_c50.sh` | admittance control in closed loop, summary, follow-up runs |
 | `e29_tracking.py`, `e29_taskweighted.py` | tracking-task supplement, task-weighted prediction and calibration |
+| `e30_reproduce.py` | E30: reproduction of the stored risks, margins, and bootstrap intervals from recomputed per-unit losses; data inventory; isolation check |
+| `e31_rules.py`, `e31_decomp.py`, `e31_pack_preds.py`, `e31_verify_scaling.py` | E31: the locked fit and evaluation procedure of E31-E33 (W0, fixed-direction shrinkage Wc, W1); its run on the moment files of E21 with the two-dictionary decomposition; packing of stored predictions into its input format; numerical check of the scaling identities |
+| `e32_dump_cross.py`, `e32_ste.py` | E32 / E33: cross-library and cross-seed second moments from the stored predictions; deletion, nulling, and replacement of the straight-through member |
+| `e33_initcheck.py`, `e33_seedbal.py` | E33: initial tensors and batch order under every surrogate (no training); seed-balanced D-M ensembles |
+| `e34_common.py`, `e34_frontend.py` | E34: shared helpers of E34-E36; linear input front ends (diagonal and full covariance, oracle) of the frozen members and the rules W0, Wc, W1 behind them |
+| `e35_labelsplit.py` | E35: label-free calibration with noise statistics from a split of the calibration set |
+| `e36_bandwidth.py` | E36: task bandwidth on independent trajectories (simulated arm); pairs of predictors, risk differences by frequency band, crossings |
+| `e37_tasks.py`, `e37_train.py`, `e37_launch.sh`, `e37_local_check.py`, `e37_report_train.py`, `e37_post.sh`, `e37_analyze.py` | E37: task queue, training worker, worker launcher, local-derivative self-check, training diagnostics, post-processing, analysis |
+| `e38_data.py`, `e38_gen_data.py`, `e38_prepare_inputs.py`, `e34_e38_adapter.py`, `e31_e38_eval.py` | E38: seeds, loaders, and noise operators of the new hold-out data; generation of the new simulated trajectories; noisy inputs and frozen-member predictions on the new data (no labels); format adapter; evaluation of the locked E31 / E32 procedures |
+| `verify/` | independent verification (see below) |
 | `theory_selfcheck.py` | numerical check of the identities, lemmas, and propositions of the supplementary theory section |
 | `../prereg/hypotheses.md` | preregistration of the hypotheses H1-H12 (see below) |
 
@@ -131,6 +144,38 @@ Step 3, needed: the task layer, on the simulated arm. The candidate predictors a
 `results/results_manifest.csv` maps every number quoted in the text of the paper to its source: one row per number, with the section and paragraph, the quantity, the value, platform and condition, the source file, the column or key, the selector (role, condition, group, averaging), a note, and a `verified` column (`PASS` or `FAIL` from the check that recomputes the value from the source file).
 Per-member configurations (`config.json`) hold the mean spike counts per sample and layer, the epochs, the wall-clock time, and the development error.
 
+### E30-E38 (Neurocomputing version)
+
+All of E30-E36 and E38 train nothing; only E37 trains new members (`w37_*`). Every experiment writes `results/<platform>/e3x_*` (`<platform>` is `sarcos` or `sim`; E36 and the simulated-arm parts of E34 and E35 write to `results/sim/`).
+
+| Experiment | What it computes | Script | Result files |
+|---|---|---|---|
+| E30 | reproduction and isolation: stored risks, margins, and intervals recomputed from the frozen predictions; inventory of data and members; isolation checks | `e30_reproduce.py` | `e30_reproduce.csv`, `e30_margins.csv`, `e30_inventory.csv`, `e30_isolation.csv`, `e30_member_index.csv`, `e30_unit_index.csv`, `e30_noise.csv`, `e30_meta.json` |
+| E31 | decomposition of the gap into the fixed-direction shrinkage part and the free-weight part | `e31_decomp.py`, `e31_rules.py` | `e31_paired.csv`, `e31_seeds.csv`, `e31_fig1.csv`, `e31_checks.csv`, `e31_units.npz` |
+| E32 | deletion, nulling, and replacement of the straight-through member; every cell refitted | `e32_dump_cross.py`, `e32_ste.py` | `e32_rows.csv.gz`, `e32_summary.csv.gz`, `e32_fig2.csv`, `e32_checks.csv`, `e32_cross_verify_cal_N.json` |
+| E33 | seed balancing of the D-M ensembles; initialization and batch-order check across surrogates; permutation test | `e33_initcheck.py`, `e33_seedbal.py` | `e33_groups.csv.gz`, `e33_summary.csv`, `e33_perm.csv`, `e33_initcheck.json` |
+| E34 | input covariance front end: noise-free input estimated from the noisy input; effect on the three rules | `e34_frontend.py`, `e34_common.py` | `e34_rows.csv.gz`, `e34_summary.csv`, `e34_fig4.csv`, `e34_inputs.csv`, `e34_vhat.csv`, `e34_frontinfo.csv`, `e34_locked.npz`, `e34_units.npz`, `e34_inputs_units.npz` |
+| E35 | label source: calibration with noise statistics from a split of the calibration set | `e35_labelsplit.py` | `e35_rows.csv.gz`, `e35_summary.csv.gz`, `e35_fig4.csv.gz`, `e35_labels.csv`, `e35_vhat.csv`, `e35_simvar.csv`, `e35_locked.npz`, `e35_units.npz` |
+| E36 | task bandwidth on independent trajectories (sim): pairs of predictors, risk differences by frequency band, crossings, weights locked before the test | `e36_bandwidth.py` | `e36_test.csv`, `e36_fig5.csv`, `e36_crossings.csv`, `e36_crossprop.csv`, `e36_predictions.csv`, `e36_predictions_locked.json`, `e36_predset_risks.csv`, `e36_predset_curves.csv.gz`, `e36_weights.csv`, `e36_ref_w1.csv`, `e36_repro.csv`, `e36_locked.npz`, `e36_test_ms.npz` |
+| E37 | third-layer threshold initialization: new members `w37_*` (all-layer STE or triangular, third-layer initial threshold in {0.8, 1.0, 1.2}, seeds 0-4); local-derivative check, training diagnostics, E15 position and moment analyses, paired contrasts | `e37_tasks.py`, `e37_train.py`, `e37_launch.sh`, `e37_local_check.py`, `e37_report_train.py`, `e37_post.sh`, `e37_analyze.py` | `e37_members.csv`, `e37_traj.csv.gz`, `e37_repro.csv`, `e37_local_deriv.csv`, `e37_beta.csv`, `e37_j.csv`, `e37_j_summary.csv`, `e37_paired.csv`, `e37_paired_summary.csv`, `e37_fig3.csv`, `e37_moment_vs_e15_check.csv`, `e15_*_w37.*`; members in `runs_frozen/<platform>/w37_*` |
+| E38 | new hold-out after the lock (`../prereg/e38_lock.md`): the locked procedures of E31, E32, and E34-E36 evaluated on new simulated test trajectories and new noise seeds on the SARCOS test rows; nothing is refitted on the new data | `e38_gen_data.py`, `e38_prepare_inputs.py`, `e34_e38_adapter.py`, `e31_e38_eval.py`; `e34_frontend.py`, `e35_labelsplit.py`, `e36_bandwidth.py` with `--noise_source e38 --tag e38` | `e38_*.csv`, `e34_*_e38.*`, `e35_*_e38.*`, `e36_*_e38.*`, `e34_36_e38_run.log`; `../prereg/e38_sim_traj_audit.json` |
+
+The members of E37 are the directories `w37_{ste,tri}_t{0.8,1.0,1.2}_s{0..4}` of `runs_frozen/<platform>/` (`config.json`, `history.json`, and `e37_log.json`); their weights are not part of the release. The E31-E33 and E38 procedures read the members of the earlier release in `runs25/` and the moment files written by `e2x_dump_paired.py` (original conditions) and `e32_dump_cross.py`.
+
+### Independent verification (`verify/`, `../results/verify/`)
+
+The programs in `verify/` are independent re-implementations: they read the raw records and the frozen predictions, recompute the statistics with their own code, and compare them with the files of `results/`. Apart from the loading of the frozen networks (and one explicitly requested initialization check in V1), they do not import the analysis modules. `SNN_ROOT` sets the root of the data (default: the repository root, two levels above the scripts). Results go to `results/verify/`.
+
+| Part | Checks | Programs | Output in `results/verify/` |
+|---|---|---|---|
+| V1 | E30-E33: risks, weights (own solver with a first-order optimality check), bootstrap intervals, initial tensors | `v1_independent.py --out <dir>`, `v1_supplement.py <out.json>`, `v1_report.py` | `V1_comparisons.csv.gz`, `V1_sim.json`, `V1_sarcos.json`, `V1_supplement.json`, `V1_*_unitrisk.npz`, `V1_run.log` |
+| V2 | E34-E36: front ends, label-source split, task bandwidth; interval arithmetic and Monte-Carlo variation separated | `v2_recompute.py <stage>` (`e34_sim`, `e34_sarcos`, `e35`, `e35_sarcos`, `e36`), `v2_front_diagnostics.py`, `v2_known_variance.py`, `v2_bootstrap_check.py`, `v2_compare.py`, `v2_write_report.py`, `v2_finish.sh` | `V2/`, `v2_front_diagnostics.csv` |
+| V3 | stored predictions of E15 and E19 and the results of E27-E29, recomputed from the raw labels | `v3_remote.py`, `v3_local.py`, `v3_report.py` | `V3_*.csv`, `V3_*.json` |
+| V4 | E37: members, configurations, data, paired contrasts, local derivative | `verify_v4.py`, `report_v4.py` | `V4/` |
+| V5 | E38: file hashes, seed audit, recomputation of the E31, E32, and E34-E36 evaluations on the new data, joined to the published cells | `verify_v5.py <stage>` (`audit`, `inputs`, `e31`, `e34`, `e35`, `e36`), `compare_v5.py`, `report_v5.py` | `V5/` |
+
+The report scripts (`report_v4.py`, `report_v5.py`, `v1_report.py`, `v2_write_report.py`, `v3_report.py`) write their text reports to `results/verify/report_V<n>.md`; some comparison rows cite internal status notes as the source of an earlier value, and those notes are not part of the release. The scripts of V1-V5 write the raw outputs to `results/verify/` themselves when run from the repository root with the data in place.
+
 ## Running order
 
 All commands run from `code/`. The `.sh` launchers change to their own directory and take the interpreter from `$PY` (default `python3`); the results of the earlier release are read from `../results/<platform>/`. The earlier release (E00-E14, with its frozen members in `runs25/` and `runs25/<platform>/frozen.json`) is a prerequisite.
@@ -157,6 +202,13 @@ All commands run from `code/`. The `.sh` launchers change to their own directory
    `python e29_tracking.py ...` in parts that write `e29_tracking_a.csv`, `e29_tracking_b.csv`, `e29_tracking_c.csv`, then `python e29_taskweighted.py`;
    `python e27_summarize_all.py ../results/sim`.
 7. **Tables and figures**: `bash figures/make_all_revised.sh` (see below).
+8. **E30-E38** (both platforms unless stated otherwise; the arguments of every script are in its docstring; the earlier release in `runs25/` and the moment files of step 1 are prerequisites):
+   `python e32_dump_cross.py --platform <p> --data_dir <d> --runs ../runs25/<p> --out ../results/<p>` (cross-library moments), `python e31_decomp.py --platform <p> --res ../results/<p>`, `python e32_ste.py --platform <p> --res ../results/<p>`, `python e33_initcheck.py` and `python e33_seedbal.py`, then `python e30_reproduce.py` (needs the outputs of E31 and E32);
+   `python e34_frontend.py --platform <p> --data_dir <d> --runs ../runs25/<p> --res ../results/<p> --stage fit` (then `--stage summary`), `python e35_labelsplit.py ...` with the same stages, and `python e36_bandwidth.py --stage test ...` (simulated arm; further stages in its docstring);
+   E37: `python e37_tasks.py --out ../logs/e37_tasks.jsonl`, `python e37_local_check.py`, `bash e37_launch.sh 5` (workers share the queue; the members are written to `../runs/<p>/w37_*`), then `bash e37_post.sh`;
+   E38: `python e38_gen_data.py --xml_dir ../mujoco_menagerie/franka_emika_panda` (new simulated trajectories), `python e38_prepare_inputs.py --platform sim` and `--platform sarcos` (noisy inputs and frozen-member predictions, no labels), then the three evaluation scripts `e34_frontend.py`, `e35_labelsplit.py`, and `e36_bandwidth.py` with `--stage newtest` (E36: `--stage test --noise_source e38 --tag e38`, then `--stage lockpair`), and `python e31_e38_eval.py --platform <p> --res ../results/<p>` (`--selftest` runs the same code on the original test role).
+9. **Neurocomputing tables and figures**: `bash figures/make_all_nc.sh` (see below).
+10. **Independent verification**: the programs of `verify/` (see above), run from the repository root with the same data.
 
 ## Regenerating tables and figures
 
@@ -183,6 +235,20 @@ E15-E29: `bash code/figures/make_all_revised.sh` (from any directory) runs the s
 | `supp_table_s5_placement.py` | `s5n_placement.tex` (supplement S5: STE by layer) | `e19_placement.csv` |
 | `supp_tables_s8.py` | `s8n_*.tex` (supplement S8: task filters, interaction torque, admittance, tracking) | `e27_*.csv`, `e27_29_summary.json`, `e28_*.csv` / `.json`, `e29_*.csv` / `.json` |
 
+Neurocomputing version (E30-E38): `bash code/figures/make_all_nc.sh` (from any directory) runs the scripts below one after the other, with the same paths, the same environment variables, and the same unpacking of `.csv.gz` files as `make_all_revised.sh`; it writes vector PDFs to `build/fig/`, LaTeX tables to `build/tables/`, and 600-dpi PNG previews to `build/png/` (`NC_PNG=<dir>` moves them). `common_style.py` holds the shared paths and, in its section marked Neurocomputing figures, the sizes and helpers of these figures.
+
+| Script | Output | Reads |
+|---|---|---|
+| `nc_fig1_diversity.py` | Fig. 1 (what is left of the D-S / D-M gap after the output is rescaled) | `e31_fig1.csv`, `e38_e31_paired.csv`, `e34_fig4_e38.csv` |
+| `nc_fig2_ste.py` | Fig. 2 (the straight-through member before and after rescaling) | `e32_fig2.csv`, `e32_summary.csv`, `e15_members.csv`, `e21_ladder.csv` |
+| `nc_fig3_mechanism.py` | Fig. 3 (evidence on what lowers the signal gain of the straight-through member) | `e15_width_summary.csv`, `e19_placement.csv`, `e37_fig3.csv` |
+| `nc_fig4_calib.py` | Fig. 4 (input correlation and label source) | `e34_fig4.csv`, `e35_fig4.csv` |
+| `nc_fig5_bandwidth.py` | Fig. 5 (task bandwidth reverses the ranking of one pair) | `e36_fig5.csv`, `e36_test.csv`, `e36_crossings.csv`, `e36_predictions.csv` |
+| `nc_tables.py` | `nc_table1.tex` ... `nc_table3.tex` (main Tables 1-3) | `e30_*.csv`, `e31_paired.csv`, `e31_seeds.csv`, `e34_fig4.csv`, `e35_labels.csv`, `e21_ladder.csv`, `e28_summary.csv`, `e29_tracking_summary.csv` |
+| `nc_supp_tables.py` | runs `nc_supp_tables_f1.py` ... `nc_supp_tables_f8.py`, which write `nc_s_f1_*.tex` ... `nc_s_f8_*.tex` (supplementary tables of E30-E38); `nc_supp_map.py` (number maps of the earlier and the new supplement) runs only with `--new-aux <file.aux>` | `e30_*`, `e31_*`, `e32_*`, `e33_*`, `e34_*`, `e35_*`, `e36_*`, `e37_*`, `e38_*` and `*_e38` files |
+
+All input files are in the repository; no script needs a result file that is absent. The number maps need the `.aux` file of a compiled supplement and `nc_old_labels.json` (the labels of the earlier supplement, shipped next to the script); the aux file is not in the repository, so `make_all_nc.sh` skips them.
+
 ## Preregistration
 
 `prereg/hypotheses.md` (a Chinese and an English version in one file) states the twelve hypotheses H1-H12, the experiments that test them, the decision criteria, and whether each endpoint is primary or secondary. It is dated 2026-11-11. Its first declaration is that the criteria were fixed before the results of E15-E30 were seen: the criteria come from the research plan (whose SHA-256 the file records), and the file may not be changed after the runs; a change can only be appended as a dated amendment, with the original criterion and the reason reported together.
@@ -191,6 +257,9 @@ The file also lists which experiments are preregistered (E15, E16, E17, E18, E19
 The file records the SHA-256 of `code/e27_candidates.json` at registration time; after registration the candidate list was extended with the E21 optima (D-S and D-M under W1 and W3); the shipped `e27_candidates.json` is the extended list, and the amendment, with the new SHA-256, is recorded in `prereg/hypotheses.md`. The optional experiments E20 and E30 are not part of this release.
 
 ## Notes
+
+- **Neurocomputing version.** E30-E38 and `verify/` read the members of the earlier release in `runs25/`, the members `w37_*` of E37 in `runs/`, and the moment files of E21 (about 7 GB, not part of the release; regenerate them with `bash e2x_launch_dumps.sh`). The new hold-out records of E38 are written to `data_sim_e38/` and `data_e38/` next to `code/` (ignored by git). Result files above 100 KB are stored as `.csv.gz`; the unpacked per-neuron array `e15_flip_neurons_w37.npz` and every file above 5 MB are not part of the release. `e37_launch.sh` and `e37_post.sh` take the interpreter from `$PY` (default `python3`) like the other launchers.
+- `prereg/e38_lock.md` records, before the evaluation, the seeds, the procedures, and the SHA-256 of the code used on the new hold-out data; `prereg/e38_sim_traj_audit.json` records the parameter hashes and the duplicate check of the new simulated trajectories.
 
 - The launch and post-processing scripts of the earlier release run from `code/` and expect `runs/`, `logs/`, `results/`, `data_sim/`, and `mujoco_menagerie/` next to it, with the SARCOS files in the parent directory; the interpreter is `$PY` (default `python3`). `throttle.sh` reads its concurrency limit from `logs/throttle_n`. In this release `runs25/` holds the frozen members of the earlier release and `runs/` the new members (the environment variable `E16_RUNS` overrides the directory used by `e16_train.py`).
 - **Loading E16-E18 members.** Use `e16_models.load_member(member_dir)`; it rebuilds any member, new or earlier, from its `config.json`. Rebuilding a new member with `common.models.SNN` gives a wrong backward pass (peak-normalized surrogates `sigmoid_pn` / `atan_pn`, layer-wise widths `triangular_layerwise`, `detach_reset`) and, for `model_class = MLPAct`, a wrong forward pass. The E15 and E21-E26 scripts build new members through `e16_models.build_from_config`.

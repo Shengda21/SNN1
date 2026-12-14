@@ -8,11 +8,13 @@ Code, run configurations, result files, and preregistration of the paper *Using 
 
 | Path | Content |
 |---|---|
-| `code/` | training, analysis, simulation, and figure code. `code/README.md` lists every experiment (E00-E14 of the locked protocol and E15-E29 of the new analyses) with its script and its result files, the seeds, and the running order. |
-| `code/figures/` | table and figure builders in two groups: `make_all.sh` for the locked protocol (E00-E14) and `make_all_revised.sh` for the new analyses (Figs. 1-5, Tables II-IV, and the supplementary figures and tables of E15-E29). |
-| `results/` | the result files behind every table and figure: `results/sarcos/` and `results/sim/` for the two platforms, `results/runtime/` for the latency measurements. `results/results_manifest.csv` maps every number quoted in the text of the paper to its source file, column, selector, and a verification flag; `results/results_manifest_locked_runs.csv` does the same for the locked-protocol runs; `results/e15_width_*` summarize the width sweep over both platforms; `results/summary_all_results.txt` is a plain-text summary of the locked-protocol result files. Large tables are stored as `.csv.gz`. |
-| `runs_frozen/` | `config.json` and `history.json` of every trained member (hyperparameters, selected width, epochs, wall-clock time, development error, spike counts per layer, training curve), the frozen development decisions `frozen_sarcos.json` and `frozen_sim.json`, the simulation checks `e00_checks.json`, and the SARCOS split manifest. The members of the width, placement, and noise-injection experiments (E16-E18) are the directories `w16*`, `w17*`, and `w18*` of `runs_frozen/sarcos/` and `runs_frozen/sim/`; the members of the straight-through placement ablation (E19) are the directories `w19*`. |
-| `prereg/` | `hypotheses.md`, the preregistration of the hypotheses and their decision criteria. |
+| `code/` | training, analysis, simulation, and figure code. `code/README.md` lists every experiment (E00-E14 of the locked protocol, E15-E29 of the new analyses, and E30-E38 of the Neurocomputing version) with its script and its result files, the seeds, and the running order. |
+| `code/figures/` | table and figure builders in two groups: `make_all.sh` for the locked protocol (E00-E14) and `make_all_revised.sh` for the new analyses (Figs. 1-5, Tables II-IV, and the supplementary figures and tables of E15-E29); `make_all_nc.sh` builds Figs. 1-5, Tables 1-3, and the supplementary tables of the Neurocomputing version (E30-E38). |
+| `code/verify/` | independent re-implementations used to check the results of E15-E38: they recompute the reported statistics from the raw labels and the frozen predictions, without importing the analysis modules, and compare them with the files of `results/`. |
+| `results/` | the result files behind every table and figure: `results/sarcos/` and `results/sim/` for the two platforms, `results/runtime/` for the latency measurements. `results/results_manifest.csv` maps every number quoted in the text of the paper to its source file, column, selector, and a verification flag; `results/results_manifest_locked_runs.csv` does the same for the locked-protocol runs; `results/e15_width_*` summarize the width sweep over both platforms; `results/summary_all_results.txt` is a plain-text summary of the locked-protocol result files. Large tables are stored as `.csv.gz`. `results/{sim,sarcos}/e30_*` to `e38_*` and `*_e38.*` hold the results of E30-E38. |
+| `results/verify/` | the output of `code/verify/`: the independently recomputed statistics, the row-by-row comparisons with the original files, and the logs (subdirectories `V2`, `V4`, `V5` and the files `V1_*`, `V3_*`). |
+| `runs_frozen/` | `config.json` and `history.json` of every trained member (hyperparameters, selected width, epochs, wall-clock time, development error, spike counts per layer, training curve), the frozen development decisions `frozen_sarcos.json` and `frozen_sim.json`, the simulation checks `e00_checks.json`, and the SARCOS split manifest. The members of the width, placement, and noise-injection experiments (E16-E18) are the directories `w16*`, `w17*`, and `w18*` of `runs_frozen/sarcos/` and `runs_frozen/sim/`; the members of the straight-through placement ablation (E19) are the directories `w19*`; the members of the third-layer threshold experiment (E37) are the directories `w37*`, which also hold `e37_log.json` (initial and trained threshold and firing statistics). |
+| `prereg/` | `hypotheses.md`, the preregistration of the hypotheses and their decision criteria; `e38_lock.md`, the lock of the procedure, seeds, and code hashes written before the new hold-out data of E38 were evaluated; `e38_sim_traj_audit.json`, the audit of the new simulated trajectories. |
 
 ## Release assets
 
@@ -49,6 +51,12 @@ bash code/figures/make_all_revised.sh    # new analyses (E15-E29): Figs. 1-5, ta
 
 `make_all.sh` rebuilds the tables of the locked protocol that the supplementary material keeps; `make_all_revised.sh` builds everything that is new (Figs. 1-5, Tables II-IV, and the supplementary figures S1, S2, S4-S7 and tables of E15-E29; the task figure is Fig. 5). The two builds write to different directories. `make_all_revised.sh` unpacks the `.csv.gz` result files first. The interpreter is taken from `$PY` (default `python3`).
 
+```bash
+bash code/figures/make_all_nc.sh         # Neurocomputing version (E30-E38): Figs. 1-5, Tables 1-3, supplementary tables -> build/fig/, build/tables/
+```
+
+`make_all_nc.sh` runs `nc_fig1_diversity.py` ... `nc_fig5_bandwidth.py` (Figs. 1-5), `nc_tables.py` (Tables 1-3), and `nc_supp_tables.py` (the supplementary tables `nc_s_f1_*.tex` ... `nc_s_f8_*.tex`) from `code/figures/`. It reads `results/`, unpacks the `.csv.gz` files first, and writes vector PDFs to `build/fig/`, LaTeX tables to `build/tables/`, and 600-dpi PNG previews to `build/png/`. All input files are in the repository. The number maps between the earlier and the new supplement (`nc_supp_map.py`) need the `.aux` file of a compiled supplement, which is not part of the repository; they are built only when `python code/figures/nc_supp_tables.py --new-aux <file.aux>` is called. The scripts use `code/figures/common_style.py` (the part marked Neurocomputing figures).
+
 ## Reproducing the experiments
 
 Environment of the reported runs: Ubuntu 24.04.4, Python 3.12.3, PyTorch 2.13.0 (CUDA 13.0), MuJoCo 3.15.0, one NVIDIA RTX 3090; the CPU latencies are measured on one thread of an Intel Xeon W-2245. Python packages: `torch`, `numpy`, `pandas`, `scipy`, `matplotlib`, `mujoco`.
@@ -80,9 +88,27 @@ The scripts run from `code/` and expect `runs25/` (the members of the release), 
 
 Random seeds: data split 2025; training seeds 0-4; `1000 + 10*s + i` for member `i` of seed dictionary `s`; `2000 + s` for the snapshot runs; the condition seeds are in `code/sarcos/data.py` and `code/sim/data.py`; the noise seeds of the closed-loop runs are fixed in `code/run_closedloop_aug.py` and `code/e27_common.py`. The seeds of E15-E29 are listed in `code/README.md`.
 
+## Neurocomputing version: experiments E30-E38 and independent verification
+
+The experiments E30-E38 extend E15-E29 with the analyses of the Neurocomputing version. One line per experiment (scripts, result files, and running order are in `code/README.md`):
+
+- **E30**: reproduction of the stored risks and margins from the frozen predictions, inventory of the data and members, and isolation checks.
+- **E31**: decomposition of the gap between the dictionaries into a fixed-direction shrinkage part and a free-weight part.
+- **E32**: deletion and replacement of the straight-through member, every cell refitted with the locked procedure.
+- **E33**: seed balancing of the ensembles (Latin-square seed assignment) and the check of initialization and batch order across surrogates.
+- **E34**: input covariance front end: linear estimators of the noise-free input from the noisy inputs, and what they remove of the gap.
+- **E35**: label source: calibration with noise statistics from a split of the calibration set instead of labelled target records.
+- **E36**: task bandwidth on independent trajectories: the ranking of two predictors as a function of the frequency band of the interaction torque.
+- **E37**: training of new members with the initial threshold of the third layer varied, for the straight-through and the triangular surrogate.
+- **E38**: evaluation of the locked procedures of E31, E32, and E34-E36 on new hold-out data (new simulated test trajectories, new noise seeds on the SARCOS test rows) after the lock `prereg/e38_lock.md`.
+
+`code/verify/` and `results/verify/` hold the independent verification. Each part re-implements the computation of the results it checks from the raw records and the frozen predictions and compares the outcome with the original files: V1 for E30-E33, V2 for E34-E36, V3 for the stored predictions of E15, E19, and E27-E29, V4 for E37, and V5 for E38 (data hashes, seed audit, and the evaluation of E31, E32, and E34-E36). The programs write to `results/verify/`; their comparison tables are the files `*comparison*.csv` and `comparisons.csv` there. The scripts `report_*.py`, `v1_report.py`, `v2_write_report.py`, and `v3_report.py` turn the comparison tables into text reports. They default to the repository root as the root of the data (`SNN_ROOT` overrides it) and need `runs25/`, `runs/` (the members `w37_*` of E37), `data_sim/`, the SARCOS files, and, for V5, `data_e38/` next to `code/`. Some comparison rows name internal status notes as the source of an earlier value; the notes are not part of the repository.
+
+`data_e38/` and `data_sim_e38/` (the new hold-out records and the noisy inputs) are regenerated by `code/e38_gen_data.py` and `code/e38_prepare_inputs.py` and are not stored in the repository; the largest result files (above 5 MB) and the per-neuron arrays `e15_flip_neurons_w37.npz` are omitted too.
+
 ## Preregistration
 
-`prereg/hypotheses.md` states the hypotheses H1-H12, the experiments that test them, and their decision criteria, fixed before the results of the new experiments were seen.
+`prereg/hypotheses.md` states the hypotheses H1-H12, the experiments that test them, and their decision criteria, fixed before the results of the new experiments were seen. `prereg/e38_lock.md` does the same for E38: it fixes the seeds, the procedures, and the SHA-256 of the code before the new hold-out data were evaluated.
 
 ## Citation
 

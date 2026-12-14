@@ -1,0 +1,116 @@
+{
+ "created": "2026-12-14 19:21:36",
+ "rule": "predictions fixed before reading test data",
+ "predictions": [
+  {
+   "pair": "main",
+   "metric": "phys",
+   "L_star": 1.8228538884380052,
+   "f_cont": 17.46217226749583,
+   "f_disc": 19.61942803680275,
+   "f_emp": 19.388341873699968,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "main",
+   "metric": "nmse",
+   "L_star": 1.8124586221177335,
+   "f_cont": 17.5623256883993,
+   "f_disc": 19.763054681307402,
+   "f_emp": 18.563794080607163,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup1_null",
+   "metric": "phys",
+   "L_star": 1.1508140862496832,
+   "f_cont": 27.65954031907196,
+   "f_disc": 42.296282903343275,
+   "f_emp": 30.744546719266296,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup1_null",
+   "metric": "nmse",
+   "L_star": 1.2331284796361361,
+   "f_cont": 25.813197200482758,
+   "f_disc": 35.96215868480104,
+   "f_emp": 26.636887347379446,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup2_DM",
+   "metric": "phys",
+   "L_star": 1.5930536960041861,
+   "f_cont": 19.981114697024893,
+   "f_disc": 23.48023298067934,
+   "f_emp": 20.20020043326599,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup2_DM",
+   "metric": "nmse",
+   "L_star": 1.1911984474285615,
+   "f_cont": 26.72181842336395,
+   "f_disc": 38.81617220762958,
+   "f_emp": 26.437318009467674,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup3_est_vs_MLP",
+   "metric": "phys",
+   "L_star": 2.074898647663874,
+   "f_cont": 15.340984801458875,
+   "f_disc": 16.72790970390477,
+   "f_emp": 16.17434717532562,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  },
+  {
+   "pair": "sup3_est_vs_MLP",
+   "metric": "nmse",
+   "L_star": 2.068506750096748,
+   "f_cont": 15.388390014627834,
+   "f_disc": 16.7897153745842,
+   "f_emp": 15.421463580435681,
+   "valid": true,
+   "invalid_reason": "",
+   "emp_n_cross": 1
+  }
+ ],
+ "locked_npz_sha256": "72afdca2f3abfa121f97bcab85f74b04c21d53b8d95d988adf75ea786d768da9",
+ "predictions_csv_sha256": "a9f9339806593df93c0bf40823a2084c291d6f4a85085346971243eb40ee767a",
+ "constants": {
+  "FS": 100.0,
+  "WARMUP": 100,
+  "MA_START": 24,
+  "RHO": 0.7,
+  "GROUPS": [
+   0,
+   1,
+   2
+  ],
+  "PRED_TRAJ": [
+   30,
+   99
+  ],
+  "FGRID": [
+   1.0,
+   50.0,
+   79
+  ]
+ }
+}

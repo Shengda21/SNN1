@@ -1,0 +1,14 @@
+path,line,text
+code/e31_e38_eval.py,7,"  sim     40 new test trajectories (trajectory seed 70001), test noise seed 70101"
+code/e31_e38_eval.py,10,  sarcos  the official test rows with 10 new noise seeds 70201-70210
+code/e31_e38_eval.py,45,"SARCOS_SEEDS = list(range(70201, 70211))"
+code/e31_e38_eval.py,78,"        files = [(""70101"", f""../data_e38/sim/preds_test38__raw__{flab}.npz"")]"
+code/e38_gen_data.py,7,"quantities), only with the new seed 70001. Outputs"
+code/e34_e38_adapter.py,6,    standardization is unchanged); test noise seed 70101.
+code/e34_e38_adapter.py,7,"  * sarcos: the official 4,449 test rows; noise seeds 70201..70210."
+code/e38_data.py,4,"  SIM_TRAJ_SEED     70001   40 new Panda test references (sim.panda_env.sample_reference, same sampler as the"
+code/e38_data.py,6,  SIM_NOISE_SEED    70101   test-noise stream of the new simulation test set
+code/e38_data.py,7,  SARCOS_NOISE_SEEDS 70201..70210   ten noise realizations on the fixed official SARCOS test rows
+code/e38_data.py,24,SIM_TRAJ_SEED = 70001
+code/e38_data.py,25,SIM_NOISE_SEED = 70101
+code/e38_data.py,26,"SARCOS_NOISE_SEEDS = list(range(70201, 70211))"

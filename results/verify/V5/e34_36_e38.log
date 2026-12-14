@@ -1,0 +1,125 @@
+2026年 12月 14日 星期一 20:30:35 CST
+2c3997c87da1ad76aaab5ed0566c44bd58fe7fb3db4dd51d09087617793e0a5e  e34_frontend.py
+8cc14a8b6c81f3ad1a2d1149783877f4f3b26a86df31ad30d24e48442e4f0735  e35_labelsplit.py
+f59cbb7776d6f4decbbaa82b78ad0a411ce4316cc7b6dbd7eb28043837defb84  e36_bandwidth.py
+f22cf05add04cd42ff6762e73146182e6edc17a367c9ca8f9ed44360d067b5c4  e34_common.py
+c03a5f1dbd2b9ff7e7d49852faf7c4eef3305645a502671800c5577267eb22d6  e34_e38_adapter.py
+seed 0 done 25s
+seed 1 done 44s
+seed 2 done 63s
+seed 3 done 86s
+seed 4 done 108s
+E34_NEWTEST_DONE 108.42443752288818
+E34_SUMMARY_DONE 19.77676749229431
+seed 0 done 9s
+seed 1 done 13s
+seed 2 done 18s
+seed 3 done 22s
+seed 4 done 26s
+E34_NEWTEST_DONE 25.81633162498474
+E34_SUMMARY_DONE 0.9169769287109375
+seed 0 done 5s
+seed 1 done 6s
+seed 2 done 8s
+seed 3 done 9s
+seed 4 done 11s
+E35_NEWTEST_DONE 10.866214036941528
+E35_SUMMARY_DONE
+seed 0 done 6s
+seed 1 done 6s
+seed 2 done 7s
+seed 3 done 8s
+seed 4 done 8s
+E35_NEWTEST_DONE 8.427392482757568
+E35_SUMMARY_DONE
+seed 0 done 13s
+seed 1 done 21s
+seed 2 done 29s
+seed 3 done 37s
+seed 4 done 45s
+             b metric    f   value_a   value_b      diff     ci_lo     ci_hi  seeds_pos
+0        DS_W0   phys  raw  1.861265  2.378040 -0.516776 -0.613880 -0.419116        0.0
+1        DS_W0   phys    5  1.589411  1.178796  0.410616  0.278729  0.539009        5.0
+2        DS_W0   phys   40  1.816136  2.212739 -0.396602 -0.496856 -0.295200        0.0
+26       DS_W0   nmse  raw  0.293681  0.382181 -0.088500 -0.100923 -0.075476        0.0
+27       DS_W0   nmse    5  0.179979  0.111861  0.068118  0.056603  0.080153        5.0
+28       DS_W0   nmse   40  0.273622  0.334270 -0.060648 -0.072884 -0.047756        0.0
+52  DS_null_W1   phys  raw  1.861265  2.290260 -0.428996 -0.563521 -0.309706        0.0
+53  DS_null_W1   phys    5  1.589411  1.571546  0.017866 -0.172048  0.181454        5.0
+54  DS_null_W1   phys   40  1.816136  2.179976 -0.363839 -0.504550 -0.239106        0.0
+78  DS_null_W1   nmse  raw  0.293681  0.347280 -0.053599 -0.068469 -0.039275        0.0
+79  DS_null_W1   nmse    5  0.179979  0.171453  0.008526 -0.006843  0.023289        5.0
+80  DS_null_W1   nmse   40  0.273622  0.316189 -0.042567 -0.057568 -0.028195        0.0
+             b metric  n_cross    f_cross
+3        DS_W0   phys      1.0  15.237485
+29       DS_W0   nmse      1.0  18.500828
+55  DS_null_W1   phys      1.0   5.843132
+81  DS_null_W1   nmse      1.0   8.844970
+              b metric                 set    L_star     f_cont     f_disc  f_emp_scan_same_set valid
+24        DS_W0   phys       prediction_70  1.822854  17.462172  19.619428            19.388342  True
+25        DS_W0   phys  test_40_diagnostic  2.283775  13.937886  14.947656            15.237485  True
+50        DS_W0   nmse       prediction_70  1.812459  17.562326  19.763055            18.563794  True
+51        DS_W0   nmse  test_40_diagnostic  1.795997  17.723299  19.995412            18.500828  True
+76   DS_null_W1   phys       prediction_70  2.897248  10.986628  11.457026            12.694007  True
+77   DS_null_W1   phys  test_40_diagnostic  6.580615   4.837084   4.874842             5.843132  True
+102  DS_null_W1   nmse       prediction_70  3.838288   8.293018   8.488687             9.422159  True
+103  DS_null_W1   nmse  test_40_diagnostic  4.119750   7.726437   7.883784             8.844970  True
+  metric    f   value_a   value_b      diff     ci_lo     ci_hi  seeds_pos
+0   phys  raw  1.861265  2.378040 -0.516776 -0.613880 -0.419116          0
+1   phys    5  1.589411  1.178796  0.410616  0.278729  0.539009          5
+2   phys   40  1.816136  2.212739 -0.396602 -0.496856 -0.295200          0
+3   nmse  raw  0.293681  0.382181 -0.088500 -0.100923 -0.075476          0
+4   nmse    5  0.179979  0.111861  0.068118  0.056603  0.080153          5
+5   nmse   40  0.273622  0.334270 -0.060648 -0.072884 -0.047756          0
+                pair metric  n_cross  f_measured  pred_f_cont  pred_f_disc  pred_f_emp
+0               main   phys        1   15.237485    17.462172    19.619428   19.388342
+21              main   nmse        1   18.500828    17.562326    19.763055   18.563794
+42         sup1_null   phys        1   32.400843    27.659540    42.296283   30.744547
+63         sup1_null   nmse        1   26.931696    25.813197    35.962159   26.636887
+84           sup2_DM   phys        1   19.292077    19.981115    23.480233   20.200200
+105          sup2_DM   nmse        1   25.093780    26.721818    38.816172   26.437318
+126  sup3_est_vs_MLP   phys        1   13.319808    15.340985    16.727910   16.174347
+147  sup3_est_vs_MLP   nmse        1   15.240329    15.388390    16.789715   15.421464
+E36_TEST_DONE 48.96615171432495
+lockpair seed 0 done 13s
+lockpair seed 1 done 19s
+lockpair seed 2 done 26s
+lockpair seed 3 done 33s
+lockpair seed 4 done 40s
+               pair metric    fc   value_a   value_b     value     ci_lo     ci_hi  seeds_pos
+15        lock_main   phys   inf  1.846854  2.374517 -0.527664 -0.615569 -0.440509        0.0
+16        lock_main   phys   5.0  1.558451  1.180770  0.377681  0.255698  0.492870        5.0
+17        lock_main   phys  40.0  1.799075  2.209785 -0.410710 -0.501791 -0.320871        0.0
+24        lock_main   nmse   inf  0.295450  0.384147 -0.088697 -0.100536 -0.076529        0.0
+25        lock_main   nmse   5.0  0.175925  0.113510  0.062415  0.051263  0.073628        5.0
+26        lock_main   nmse  40.0  0.274321  0.336134 -0.061812 -0.073397 -0.049823        0.0
+33        sup1_null   phys   inf  2.297234  2.374517 -0.077284 -0.148319  0.004996        0.0
+34        sup1_null   phys   5.0  1.585654  1.180770  0.404884  0.318069  0.495487        5.0
+35        sup1_null   phys  40.0  2.187762  2.209785 -0.022022 -0.095804  0.062591        0.0
+42        sup1_null   nmse   inf  0.351013  0.384147 -0.033134 -0.044771 -0.021423        0.0
+43        sup1_null   nmse   5.0  0.174672  0.113510  0.061162  0.050694  0.071860        5.0
+44        sup1_null   nmse  40.0  0.319806  0.336134 -0.016327 -0.027723 -0.004814        0.0
+51          sup2_DM   phys   inf  2.272032  2.374517 -0.102485 -0.131708 -0.071149        0.0
+52          sup2_DM   phys   5.0  1.332942  1.180770  0.152172  0.102350  0.201649        5.0
+53          sup2_DM   phys  40.0  2.135492  2.209785 -0.074293 -0.104073 -0.042112        0.0
+60          sup2_DM   nmse   inf  0.365679  0.384147 -0.018467 -0.023756 -0.013318        0.0
+61          sup2_DM   nmse   5.0  0.140172  0.113510  0.026662  0.020953  0.032632        5.0
+62          sup2_DM   nmse  40.0  0.325699  0.336134 -0.010434 -0.015517 -0.005500        0.0
+69  sup3_est_vs_MLP   phys   inf  1.846854  2.592791 -0.745937 -0.827699 -0.662599        0.0
+70  sup3_est_vs_MLP   phys   5.0  1.558451  1.116722  0.441730  0.336462  0.547587        5.0
+71  sup3_est_vs_MLP   phys  40.0  1.799075  2.397416 -0.598341 -0.682068 -0.512639        0.0
+78  sup3_est_vs_MLP   nmse   inf  0.295450  0.460707 -0.165257 -0.177268 -0.152906        0.0
+79  sup3_est_vs_MLP   nmse   5.0  0.175925  0.095574  0.080352  0.066988  0.093626        5.0
+80  sup3_est_vs_MLP   nmse  40.0  0.274321  0.395839 -0.121518 -0.133369 -0.109385        0.0
+               pair metric      value  n_sign_changes
+18        lock_main   phys  14.426191             1.0
+27        lock_main   nmse  17.711063             1.0
+36        sup1_null   phys  34.555066             1.0
+45        sup1_null   nmse  27.892689             1.0
+54          sup2_DM   phys  18.952543             1.0
+63          sup2_DM   nmse  24.984748             1.0
+72  sup3_est_vs_MLP   phys  12.698286             1.0
+81  sup3_est_vs_MLP   nmse  14.768849             1.0
+E36_LOCKPAIR_DONE 41.44257640838623
+2026年 12月 14日 星期一 20:35:31 CST
+ALL_E38_DONE

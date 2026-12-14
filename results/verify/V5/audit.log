@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "verify/V5/verify_v5.py", line 368, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "verify/V5/verify_v5.py", line 361, in main
+    if a.stage=='audit':audit()
+                        ^^^^^^^
+  File "verify/V5/verify_v5.py", line 321, in audit
+    rngstr=default.find('joint').attrib['range']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'attrib'

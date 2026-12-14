@@ -1,0 +1,12 @@
+{
+  "E28_duplicate_keys": 0,
+  "E28_failed_vs_failstep_mismatch": 0,
+  "E29_duplicate_keys": 0,
+  "E29_joint_rmse_max_gap": 1.1796119636642288e-16,
+  "E27_ext_duplicate_keys": 0,
+  "E27_MLP_zero_torque_5Hz_RMS": 1.1087397191401305,
+  "prediction_max_abs_difference": 5.551115123125783e-16,
+  "E19_max_abs_difference": 2.220446049250313e-16,
+  "E28_max_fail_difference": 0.0,
+  "E29_max_abs_difference_mrad": 1.3877787807814457e-14
+}

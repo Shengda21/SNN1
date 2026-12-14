@@ -1,0 +1,10 @@
+{
+ "frozen_levels": {
+  "L": 0.35,
+  "M": 0.7,
+  "H": 1.0
+ },
+ "x_std_train_min": 0.2428010346826375,
+ "manifest_sizes": null,
+ "manifest_test": null
+}

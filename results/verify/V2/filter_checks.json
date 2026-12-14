@@ -1,0 +1,6 @@
+{
+  "constant_ma10_error": 1.1102230246251565e-16,
+  "constant_ma25_error": 2.220446049250313e-16,
+  "impulse_filter_max_error": 5.169878828456423e-26,
+  "impulse_other_trajectory_max": 0.0
+}

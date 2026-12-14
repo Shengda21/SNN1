@@ -1,0 +1,4 @@
+platform,cond,n_seeds,max_abs_diff_risk_columns
+sarcos,M,5,4.440892098500626e-16
+sarcos,H,5,2.220446049250313e-16
+sarcos,N,5,0.0

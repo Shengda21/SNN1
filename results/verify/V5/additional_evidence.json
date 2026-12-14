@@ -1,0 +1,11 @@
+{
+  "canonical_aggregate_format": "sha256 + two spaces + ./ + path relative to data_e38, sorted by path, LF including final LF",
+  "aggregate_sha256": "62a571f6e1fa916afbf86a72414a482a69a3491559e2c05f377bc6ce027a5119",
+  "files": 83,
+  "local_lock_creation_utc": "2026-12-14 12:28:42",
+  "local_lock_lastwrite_utc": "2026-12-14 12:30:53",
+  "e36_ms_max_abs_diff": {
+    "phys": 1.6609963182645515e-07,
+    "nmse": 5.3170383096379226e-09
+  }
+}

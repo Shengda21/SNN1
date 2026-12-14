@@ -1,0 +1,4 @@
+platform,cond,n_seeds,max_abs_diff_risk_columns
+sim,M,5,1.1102230246251565e-16
+sim,H,5,2.220446049250313e-16
+sim,N,5,0.0

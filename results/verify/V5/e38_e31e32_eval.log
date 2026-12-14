@@ -1,0 +1,14 @@
+d5a3db128403ce0f268143fd37d286d1018e68d0f94ff88497ca1a8eede77463  e31_e38_eval.py
+cabfe4e6bb8721346e69f0c054bcbe78def70de0ecc9af840a93a5ff23cd74bf  e31_rules.py
+start 2026-12-14 20:28:50 CST
+sim O1-M done (3s), noise sources ['70101']
+sim O1-H done (4s), noise sources ['70101']
+sim N done (6s), noise sources ['70101']
+sim P1 done (8s), noise sources ['70101']
+refit vs stored: max |w diff| 2.7922109069322687e-14 max |c diff| 4.440892098500626e-16 | nonfinite preds: 0 | done 8s
+sarcos O1-M done (5s), noise sources ['70201', '70202', '70203', '70204', '70205', '70206', '70207', '70208', '70209', '70210']
+sarcos O1-H done (9s), noise sources ['70201', '70202', '70203', '70204', '70205', '70206', '70207', '70208', '70209', '70210']
+sarcos N done (10s), noise sources ['N']
+sarcos O1qqd done (15s), noise sources ['70201', '70202', '70203', '70204', '70205', '70206', '70207', '70208', '70209', '70210']
+refit vs stored: max |w diff| 0.0 max |c diff| 0.0 | nonfinite preds: 0 | done 15s
+end 2026-12-14 20:29:14 CST

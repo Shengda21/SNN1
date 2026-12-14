@@ -4,6 +4,7 @@
 
 本目录包含论文及其补充材料的训练、分析、仿真和绘图代码。
 它在原稿发布（实验 E00-E14：`common/`、`sarcos/`、`sim/`、`run_*.py`、`analysis_*.py` 等）的基础上新增实验 **E15-E29**。新增文件的前缀为 `e15_` 至 `e29_` 和 `e2x_`，另有 `theory_selfcheck.py`。原稿发布中的文件均未修改；新脚本导入其模块（`common/`、`sim/`、`sarcos/`）并读取其冻结成员。
+Neurocomputing 版本新增实验 **E30-E38**（前缀 `e30_` 至 `e38_`，另有 `e34_e38_adapter.py`）和 `verify/` 中的独立复验；其图表由 `figures/make_all_nc.sh` 生成。
 补充材料仅通过本 README 引用文件名。
 
 ## 环境
@@ -21,6 +22,8 @@ Ubuntu 24.04.4，Python 3.12.3，PyTorch 2.13.0（CUDA 13.0），MuJoCo 3.15.0�
 - **E19 放置成员**（`w19_steL1_s*`、`w19_steL23_s*`）遵循 E16-E18 的规则：种子 0、1、2 直接作为 torch 种子，因此每个成员与同种子的全窗口成员 `w16_tri_h0.25_s<seed>` 和全 STE 成员 `dm_ste_s<seed>` 有相同的初始化和批次顺序。复位为原始（不 detach）形式。
 - **E21-E26**：配对噪声网格对每个角色抽取一组标准正态数组（种子 `dev` 2901、`cal` 2902、`test` 2903、`cal_P1` 2904、`test_P1` 2905；`e2x_common.XI_SEED`），再乘以 `rho`。原稿的条件用 `apply_condition` 重新生成，与已存的预测逐元素相同。冻结成员的种子为 0-4（`e21_pool_aug.py` 中增广网络入池同样如此）。聚类自助法在训练种子和测试单位两级上进行，默认重采样 1000 次。
 - **E27-E29**：校准使用每组 10 条轨迹的第 0-2 组（与 E13 相同）；冻结成员的种子为 0-4。E27 的外力矩记录使用测试角色的参考轨迹（种子 400）、事件种子 2701 和观测噪声种子 2702；E28 的意图轨迹使用种子 2801。
+
+- **E30-E38**：E31 与 E32 的自助法使用 10,000 次共享下标的两级重抽样（外层种子 x 单元），种子分别为 31001 和 32001。E37 每个单元格训练种子 0-4，种子直接作为 torch 种子，与 E16-E18 相同。E38 只使用新种子：40 条新的仿真测试轨迹（轨迹种子 70001）、仿真测试噪声流（70101）、固定的官方 SARCOS 测试行上的十次噪声实现（70201-70210）；噪声流是 `SeedSequence` 列表，不会与早先代码中的任何标量种子重合（`e38_data.py`）。
 
 ## 目录结构
 
@@ -53,6 +56,16 @@ Ubuntu 24.04.4，Python 3.12.3，PyTorch 2.13.0（CUDA 13.0），MuJoCo 3.15.0�
 | `e27_gen_ext.py`, `e27_filtered.py`, `e27_ext_eval.py`, `e27_ext_summarize.py`, `e27_summarize_all.py` | 外力矩记录；滤波后的虚假力矩；在外力矩记录上的评估；E27-E29 关键数字的汇总 |
 | `e28_admittance.py`, `e28_summarize.py`, `e28_followup.sh`, `e28_followup_c50.sh` | 导纳控制闭环、汇总、补充运行 |
 | `e29_tracking.py`, `e29_taskweighted.py` | 跟踪任务补充、任务加权预测与校准 |
+| `e30_reproduce.py` | E30：由重新计算的逐单元损失复现已存的风险、裕度和自助区间；数据清单；隔离检查 |
+| `e31_rules.py`、`e31_decomp.py`、`e31_pack_preds.py`、`e31_verify_scaling.py` | E31：E31-E33 的锁定拟合与评估程序（W0、固定方向收缩 Wc、W1）；在 E21 矩文件上运行它并做双字典分解；把已存预测打包成它的输入格式；缩放恒等式的数值核对 |
+| `e32_dump_cross.py`、`e32_ste.py` | E32 / E33：由已存预测得到跨库、跨种子的二阶矩；直通估计器成员的删除、置零与替换 |
+| `e33_initcheck.py`、`e33_seedbal.py` | E33：各替代函数下的初始张量与批次顺序（不训练）；种子配平的 D-M 集成 |
+| `e34_common.py`、`e34_frontend.py` | E34：E34-E36 共用的辅助函数；冻结成员的线性输入前端（对角、全协方差、oracle）及其后的规则 W0、Wc、W1 |
+| `e35_labelsplit.py` | E35：用校准集分半得到的噪声统计量做无标签校准 |
+| `e36_bandwidth.py` | E36：独立轨迹上的任务带宽（仿真机械臂）；预测器配对、分频带的风险差、交叉点 |
+| `e37_tasks.py`、`e37_train.py`、`e37_launch.sh`、`e37_local_check.py`、`e37_report_train.py`、`e37_post.sh`、`e37_analyze.py` | E37：任务队列、训练进程、进程启动器、局部导数自检、训练诊断、后处理、分析 |
+| `e38_data.py`、`e38_gen_data.py`、`e38_prepare_inputs.py`、`e34_e38_adapter.py`、`e31_e38_eval.py` | E38：新留出数据的种子、读取函数和噪声算子；新仿真轨迹的生成；新数据上的含噪输入和冻结成员预测（不含标签）；格式适配；锁定的 E31 / E32 程序的评估 |
+| `verify/` | 独立复验（见下文） |
 | `theory_selfcheck.py` | 补充材料理论部分的恒等式、引理和命题的数值核对 |
 | `../prereg/hypotheses.md` | 假设 H1-H12 的预注册（见下文） |
 
@@ -131,6 +144,38 @@ Ubuntu 24.04.4，Python 3.12.3，PyTorch 2.13.0（CUDA 13.0），MuJoCo 3.15.0�
 `results/results_manifest.csv` 将论文正文中引用的每个数值对应到其来源：每个数值一行，含章节和段落、量的名称、数值、平台和条件、来源文件、列名或键、筛选条件（角色、条件、组、平均方式）、备注，以及 `verified` 列（由根据来源文件重新计算该数值的核对给出 `PASS` 或 `FAIL`）。
 各成员的配置（`config.json`）记录每个样本每层的平均脉冲数、轮数、墙钟时间和开发集误差。
 
+### E30-E38（Neurocomputing 版本）
+
+E30-E36 与 E38 都不训练；只有 E37 训练新成员（`w37_*`）。每个实验写出 `results/<platform>/e3x_*`（`<platform>` 为 `sarcos` 或 `sim`；E36 以及 E34、E35 的仿真机械臂部分只写入 `results/sim/`）。
+
+| 实验 | 计算内容 | 脚本 | 结果文件 |
+|---|---|---|---|
+| E30 | 复现与隔离：由冻结预测重算已存的风险、裕度和区间；数据与成员清单；隔离检查 | `e30_reproduce.py` | `e30_reproduce.csv`、`e30_margins.csv`、`e30_inventory.csv`、`e30_isolation.csv`、`e30_member_index.csv`、`e30_unit_index.csv`、`e30_noise.csv`、`e30_meta.json` |
+| E31 | 把差距分解为固定方向收缩部分与自由权重部分 | `e31_decomp.py`、`e31_rules.py` | `e31_paired.csv`、`e31_seeds.csv`、`e31_fig1.csv`、`e31_checks.csv`、`e31_units.npz` |
+| E32 | 直通估计器成员的删除、置零与替换；每个单元格都重新拟合 | `e32_dump_cross.py`、`e32_ste.py` | `e32_rows.csv.gz`、`e32_summary.csv.gz`、`e32_fig2.csv`、`e32_checks.csv`、`e32_cross_verify_cal_N.json` |
+| E33 | D-M 集成的种子配平；各替代函数下初始化与批次顺序的检查；置换检验 | `e33_initcheck.py`、`e33_seedbal.py` | `e33_groups.csv.gz`、`e33_summary.csv`、`e33_perm.csv`、`e33_initcheck.json` |
+| E34 | 输入协方差前端：由含噪输入估计无噪输入；对三种规则的影响 | `e34_frontend.py`、`e34_common.py` | `e34_rows.csv.gz`、`e34_summary.csv`、`e34_fig4.csv`、`e34_inputs.csv`、`e34_vhat.csv`、`e34_frontinfo.csv`、`e34_locked.npz`、`e34_units.npz`、`e34_inputs_units.npz` |
+| E35 | 标签来源：用校准集分半得到的噪声统计量校准 | `e35_labelsplit.py` | `e35_rows.csv.gz`、`e35_summary.csv.gz`、`e35_fig4.csv.gz`、`e35_labels.csv`、`e35_vhat.csv`、`e35_simvar.csv`、`e35_locked.npz`、`e35_units.npz` |
+| E36 | 独立轨迹上的任务带宽（仿真）：预测器配对、分频带的风险差、交叉点、在测试之前锁定的权重 | `e36_bandwidth.py` | `e36_test.csv`、`e36_fig5.csv`、`e36_crossings.csv`、`e36_crossprop.csv`、`e36_predictions.csv`、`e36_predictions_locked.json`、`e36_predset_risks.csv`、`e36_predset_curves.csv.gz`、`e36_weights.csv`、`e36_ref_w1.csv`、`e36_repro.csv`、`e36_locked.npz`、`e36_test_ms.npz` |
+| E37 | 第三层阈值初值：新成员 `w37_*`（全层直通估计器或三角替代函数，第三层初始阈值取 {0.8, 1.0, 1.2}，种子 0-4）；局部导数检查、训练诊断、E15 位置分析与矩分析、配对对比 | `e37_tasks.py`、`e37_train.py`、`e37_launch.sh`、`e37_local_check.py`、`e37_report_train.py`、`e37_post.sh`、`e37_analyze.py` | `e37_members.csv`、`e37_traj.csv.gz`、`e37_repro.csv`、`e37_local_deriv.csv`、`e37_beta.csv`、`e37_j.csv`、`e37_j_summary.csv`、`e37_paired.csv`、`e37_paired_summary.csv`、`e37_fig3.csv`、`e37_moment_vs_e15_check.csv`、`e15_*_w37.*`；成员在 `runs_frozen/<platform>/w37_*` |
+| E38 | 锁定后的新留出数据（`../prereg/e38_lock.md`）：把 E31、E32 与 E34-E36 的锁定程序用于新的仿真测试轨迹和 SARCOS 测试行上的新噪声种子；不在新数据上重新拟合任何量 | `e38_gen_data.py`、`e38_prepare_inputs.py`、`e34_e38_adapter.py`、`e31_e38_eval.py`；带 `--noise_source e38 --tag e38` 的 `e34_frontend.py`、`e35_labelsplit.py`、`e36_bandwidth.py` | `e38_*.csv`、`e34_*_e38.*`、`e35_*_e38.*`、`e36_*_e38.*`、`e34_36_e38_run.log`；`../prereg/e38_sim_traj_audit.json` |
+
+E37 的成员是 `runs_frozen/<platform>/` 中的 `w37_{ste,tri}_t{0.8,1.0,1.2}_s{0..4}` 目录（`config.json`、`history.json` 与 `e37_log.json`）；其权重不在发布中。E31-E33 与 E38 的程序读取 `runs25/` 中原稿发布的成员，以及 `e2x_dump_paired.py`（原条件）和 `e32_dump_cross.py` 写出的矩文件。
+
+### 独立复验（`verify/`、`../results/verify/`）
+
+`verify/` 中的程序是独立重新实现：它们读取原始记录和冻结预测，用自己的代码重新计算统计量，并与 `results/` 中的文件比较。除加载冻结网络外（以及 V1 中一次明确要求的初始化检查），它们不导入分析模块。环境变量 `SNN_ROOT` 指定数据根目录（默认是仓库根目录，即脚本上两级）。结果写入 `results/verify/`。
+
+| 部分 | 核对内容 | 程序 | `results/verify/` 中的输出 |
+|---|---|---|---|
+| V1 | E30-E33：风险、权重（自带求解器与一阶最优性检查）、自助区间、初始张量 | `v1_independent.py --out <dir>`、`v1_supplement.py <out.json>`、`v1_report.py` | `V1_comparisons.csv.gz`、`V1_sim.json`、`V1_sarcos.json`、`V1_supplement.json`、`V1_*_unitrisk.npz`、`V1_run.log` |
+| V2 | E34-E36：前端、标签来源分半、任务带宽；区间算术与蒙特卡罗波动分开检查 | `v2_recompute.py <stage>`（`e34_sim`、`e34_sarcos`、`e35`、`e35_sarcos`、`e36`）、`v2_front_diagnostics.py`、`v2_known_variance.py`、`v2_bootstrap_check.py`、`v2_compare.py`、`v2_write_report.py`、`v2_finish.sh` | `V2/`、`v2_front_diagnostics.csv` |
+| V3 | E15 与 E19 的已存预测以及 E27-E29 的结果，由原始标签重算 | `v3_remote.py`、`v3_local.py`、`v3_report.py` | `V3_*.csv`、`V3_*.json` |
+| V4 | E37：成员、配置、数据、配对对比、局部导数 | `verify_v4.py`、`report_v4.py` | `V4/` |
+| V5 | E38：文件哈希、种子审计、新数据上 E31、E32 与 E34-E36 评估的重算，并与已发布的单元格对接 | `verify_v5.py <stage>`（`audit`、`inputs`、`e31`、`e34`、`e35`、`e36`）、`compare_v5.py`、`report_v5.py` | `V5/` |
+
+报告脚本（`report_v4.py`、`report_v5.py`、`v1_report.py`、`v2_write_report.py`、`v3_report.py`）把文字报告写入 `results/verify/report_V<n>.md`；个别比较行把内部状态说明记作某个旧数值的来源，这些说明不在发布中。V1-V5 的程序在仓库根目录下、数据就位时会自行把原始输出写入 `results/verify/`。
+
 ## 运行顺序
 
 所有命令均在 `code/` 下运行。`.sh` 启动脚本会切换到自身所在目录，并从 `$PY` 读取解释器（默认 `python3`）；原稿发布的结果从 `../results/<platform>/` 读取。原稿发布（E00-E14，冻结成员位于 `runs25/` 和 `runs25/<platform>/frozen.json`）是前提。
@@ -157,6 +202,13 @@ Ubuntu 24.04.4，Python 3.12.3，PyTorch 2.13.0（CUDA 13.0），MuJoCo 3.15.0�
    分块运行 `python e29_tracking.py ...`，写出 `e29_tracking_a.csv`、`e29_tracking_b.csv`、`e29_tracking_c.csv`，然后 `python e29_taskweighted.py`；
    `python e27_summarize_all.py ../results/sim`。
 7. **表格和图**：运行 `bash figures/make_all_revised.sh`（见下文）。
+8. **E30-E38**（除特别说明外两个平台都做；每个脚本的参数见其文档字符串；原稿发布的成员在 `runs25/`，第 1 步的矩文件是前提）：
+   `python e32_dump_cross.py --platform <p> --data_dir <d> --runs ../runs25/<p> --out ../results/<p>`（跨库矩）、`python e31_decomp.py --platform <p> --res ../results/<p>`、`python e32_ste.py --platform <p> --res ../results/<p>`、`python e33_initcheck.py` 与 `python e33_seedbal.py`，然后 `python e30_reproduce.py`（需要 E31 与 E32 的输出）；
+   `python e34_frontend.py --platform <p> --data_dir <d> --runs ../runs25/<p> --res ../results/<p> --stage fit`（再 `--stage summary`）、同样阶段的 `python e35_labelsplit.py ...`，以及 `python e36_bandwidth.py --stage test ...`（仿真机械臂；其余阶段见其文档字符串）；
+   E37：`python e37_tasks.py --out ../logs/e37_tasks.jsonl`、`python e37_local_check.py`、`bash e37_launch.sh 5`（进程共享队列；成员写入 `../runs/<p>/w37_*`），然后 `bash e37_post.sh`；
+   E38：`python e38_gen_data.py --xml_dir ../mujoco_menagerie/franka_emika_panda`（新仿真轨迹）、`python e38_prepare_inputs.py --platform sim` 与 `--platform sarcos`（含噪输入和冻结成员预测，不含标签），然后用 `--stage newtest` 运行三个评估脚本 `e34_frontend.py`、`e35_labelsplit.py`、`e36_bandwidth.py`（E36：`--stage test --noise_source e38 --tag e38`，再 `--stage lockpair`），最后 `python e31_e38_eval.py --platform <p> --res ../results/<p>`（`--selftest` 在原测试角色上运行同一段代码）。
+9. **Neurocomputing 版本的表格和图**：运行 `bash figures/make_all_nc.sh`（见下文）。
+10. **独立复验**：在仓库根目录用同样的数据运行 `verify/` 中的程序（见上文）。
 
 ## 重新生成表格和图
 
@@ -183,6 +235,20 @@ E15-E29：`bash code/figures/make_all_revised.sh`（可在任意目录运行）�
 | `supp_table_s5_placement.py` | `s5n_placement.tex`（补充材料 S5：按层的 STE） | `e19_placement.csv` |
 | `supp_tables_s8.py` | `s8n_*.tex`（补充材料 S8：任务滤波、交互力矩、导纳、跟踪） | `e27_*.csv`, `e27_29_summary.json`, `e28_*.csv` / `.json`, `e29_*.csv` / `.json` |
 
+Neurocomputing 版本（E30-E38）：`bash code/figures/make_all_nc.sh`（可在任意目录运行）依次运行下列脚本，路径、环境变量和 `.csv.gz` 文件的解压方式都与 `make_all_revised.sh` 相同；矢量 PDF 写入 `build/fig/`，LaTeX 表写入 `build/tables/`，600 dpi 的 PNG 预览写入 `build/png/`（`NC_PNG=<dir>` 可改目录）。`common_style.py` 含共用路径，其中标有 Neurocomputing figures 的部分含这些图的尺寸与辅助函数。
+
+| 脚本 | 输出 | 读取 |
+|---|---|---|
+| `nc_fig1_diversity.py` | 图 1（输出重新缩放后 D-S / D-M 差距的剩余部分） | `e31_fig1.csv`、`e38_e31_paired.csv`、`e34_fig4_e38.csv` |
+| `nc_fig2_ste.py` | 图 2（直通估计器成员在重新缩放前后） | `e32_fig2.csv`、`e32_summary.csv`、`e15_members.csv`、`e21_ladder.csv` |
+| `nc_fig3_mechanism.py` | 图 3（直通估计器成员信号增益较低的原因的证据） | `e15_width_summary.csv`、`e19_placement.csv`、`e37_fig3.csv` |
+| `nc_fig4_calib.py` | 图 4（输入相关与标签来源） | `e34_fig4.csv`、`e35_fig4.csv` |
+| `nc_fig5_bandwidth.py` | 图 5（任务带宽使一对预测器的优劣顺序反转） | `e36_fig5.csv`、`e36_test.csv`、`e36_crossings.csv`、`e36_predictions.csv` |
+| `nc_tables.py` | `nc_table1.tex` … `nc_table3.tex`（正文表 1-3） | `e30_*.csv`、`e31_paired.csv`、`e31_seeds.csv`、`e34_fig4.csv`、`e35_labels.csv`、`e21_ladder.csv`、`e28_summary.csv`、`e29_tracking_summary.csv` |
+| `nc_supp_tables.py` | 运行 `nc_supp_tables_f1.py` … `nc_supp_tables_f8.py`，写出 `nc_s_f1_*.tex` … `nc_s_f8_*.tex`（E30-E38 的补充表）；`nc_supp_map.py`（新旧补充材料的编号对照）只有带 `--new-aux <file.aux>` 时才运行 | `e30_*`、`e31_*`、`e32_*`、`e33_*`、`e34_*`、`e35_*`、`e36_*`、`e37_*`、`e38_*` 与 `*_e38` 文件 |
+
+所有输入文件都在仓库中；没有哪个脚本需要仓库里不存在的结果文件。编号对照需要已编译补充材料的 `.aux` 文件和 `nc_old_labels.json`（旧补充材料的标签，放在脚本旁）；`.aux` 文件不在仓库中，所以 `make_all_nc.sh` 跳过它们。
+
 ## 预注册
 
 `prereg/hypotheses.md`（中文版和英文版在同一文件中）给出十二个假设 H1-H12、检验各假设的实验、判据，以及各终点属于主要还是次要终点。文件日期为 2026-11-11。其第一条声明是：判据在看到 E15-E30 的结果之前已经固定——判据取自研究方案（文件记录了方案的 SHA-256），运行之后不得修改；如需修改，只能以带日期的修订条目追加，并同时报告原判据和修订理由。
@@ -191,6 +257,9 @@ E15-E29：`bash code/figures/make_all_revised.sh`（可在任意目录运行）�
 文件记录了注册时 `code/e27_candidates.json` 的 SHA-256；注册之后，候选清单追加了 E21 的最优解（D-S 和 D-M 在 W1、W3 下的解）；发布的 `e27_candidates.json` 是追加后的清单，修订记录及新的 SHA-256 见 `prereg/hypotheses.md`。可选实验 E20 和 E30 不在本次发布中。
 
 ## 说明
+
+- **Neurocomputing 版本。** E30-E38 与 `verify/` 读取 `runs25/` 中原稿发布的成员、`runs/` 中 E37 的 `w37_*` 成员，以及 E21 的矩文件（约 7 GB，不在发布中；用 `bash e2x_launch_dumps.sh` 重新生成）。E38 的新留出记录写入 `code/` 旁的 `data_sim_e38/` 与 `data_e38/`（git 忽略）。大于 100 KB 的结果文件存为 `.csv.gz`；逐神经元数组 `e15_flip_neurons_w37.npz` 以及所有大于 5 MB 的文件不在发布中。`e37_launch.sh` 与 `e37_post.sh` 同其他启动脚本一样从 `$PY` 取解释器（默认 `python3`）。
+- `prereg/e38_lock.md` 在评估之前记录用于新留出数据的种子、程序和代码的 SHA-256；`prereg/e38_sim_traj_audit.json` 记录新仿真轨迹的参数哈希和重复检查。
 
 - 原稿发布的启动脚本和后处理脚本从 `code/` 运行，并要求 `runs/`、`logs/`、`results/`、`data_sim/` 和 `mujoco_menagerie/` 位于其旁边，SARCOS 文件位于上一级目录；解释器为 `$PY`（默认 `python3`）。`throttle.sh` 从 `logs/throttle_n` 读取并发上限。在本次发布中，`runs25/` 存放原稿发布的冻结成员，`runs/` 存放新成员（环境变量 `E16_RUNS` 可改变 `e16_train.py` 使用的目录）。
 - **加载 E16-E18 成员。** 请使用 `e16_models.load_member(member_dir)`；它根据 `config.json` 重建任何成员，新旧皆可。用 `common.models.SNN` 重建新成员会得到错误的反向（峰值归一的替代函数 `sigmoid_pn` / `atan_pn`、逐层宽度 `triangular_layerwise`、`detach_reset`），对 `model_class = MLPAct` 还会得到错误的前向。E15 和 E21-E26 的脚本通过 `e16_models.build_from_config` 构建新成员。

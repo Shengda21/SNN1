@@ -1,0 +1,7 @@
+platform,role,rows,trajectories,rows_per_traj
+sim,train,80000,80,1000
+sim,dev,20000,20,1000
+sim,cal,100000,100,1000
+sim,test,40000,40,1000
+sim,cal_P1,100000,100,1000
+sim,test_P1,40000,40,1000

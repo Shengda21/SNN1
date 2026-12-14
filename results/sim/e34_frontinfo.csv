@@ -1,0 +1,16 @@
+platform,cond,front,cond_number,pinv_used
+sim,orig_O1_0.70,none,1.0,False
+sim,orig_O1_0.70,diag,1.7489398282508597,False
+sim,orig_O1_0.70,full,6.448891103733028,False
+sim,orig_O1_0.70,oracle,5.968236774281372,False
+sim,orig_O1_0.70,full_mask,6.378929487256627,False
+sim,pr14_0.50,none,1.0,False
+sim,pr14_0.50,diag,1.4980191892997554,False
+sim,pr14_0.50,full,8.280134194652813,False
+sim,pr14_0.50,oracle,7.2327611349602385,False
+sim,pr14_0.50,full_mask,8.147381499160003,False
+sim,pr14_0.70,none,1.0,False
+sim,pr14_0.70,diag,1.739497824756678,False
+sim,pr14_0.70,full,6.497142865395107,False
+sim,pr14_0.70,oracle,5.968236774281372,False
+sim,pr14_0.70,full_mask,6.422122580744382,False

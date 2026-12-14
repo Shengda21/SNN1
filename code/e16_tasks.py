@@ -25,7 +25,7 @@ Stages, in queue order:
                        HWHM 0.25 and 1 (beta = 7.05, 1.76); seeds 0-2
 Within a stage the sim member precedes the sarcos member of the same configuration
 (sim runs are longer; this balances the shared queue).
---extra adds seeds to named E16 configurations (e.g. after the main agent picks the
+--extra adds seeds to named E16 configurations (e.g. after the main run picks the
 configurations that enter the main conclusions): "w16_tri_h1:3,4;w16_sig_h0.25:3,4".
 """
 import argparse
@@ -39,7 +39,7 @@ PLATFORMS = ["sim", "sarcos"]
 PN_SURR_NAME = {"tri": "triangular", "sre": "sre", "sig": "sigmoid_pn", "atan": "atan_pn"}
 ORIG_SURR_NAME = {"sig": "sigmoid", "atan": "atan"}
 FAM_OF_ORIG = {"triangular": "tri", "sigmoid": "sig", "atan": "atan", "sre": "sre"}
-# queue order (coordinator, 16:15): w16d -> ultra-wide -> E17 -> rest of seed 2 and control ->
+# queue order (16:15): w16d -> ultra-wide -> E17 -> rest of seed 2 and control ->
 # E18 priority subset (seed 0: membrane sigma 0.5 / 2, augmentation 0.5 / 1.4, three MLPs) -> rest of E18
 STAGES = ["e16s0", "e16s1", "e16d", "e16x", "e17", "e16s2", "e16c", "e18p", "e18mem", "e18aug", "e18mlp", "e18esc"]
 

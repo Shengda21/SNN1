@@ -1,0 +1,11 @@
+platform,target,design,S1_target_labels,S2_target_labels,S2_nominal_labels,S2_unlabeled_target_inputs,unit,S1_target_labels_traj,S2_target_labels_traj,S2_nominal_labels_traj,S2_unlabeled_target_inputs_traj
+sim,O1-M,full,100000,0,100000,100000,rows,100,0,100,100
+sim,O1-M,dir1,50000,0,50000,50000,rows,50,0,50,50
+sim,O1-M,dir2,50000,0,50000,50000,rows,50,0,50,50
+sim,O1-M,sameA,50000,0,50000,50000,rows,50,0,50,50
+sim,O1-M,sameB,50000,0,50000,50000,rows,50,0,50,50
+sim,P1,full,100000,0,100000,100000,rows,100,0,100,100
+sim,P1,dir1,50000,0,50000,50000,rows,50,0,50,50
+sim,P1,dir2,50000,0,50000,50000,rows,50,0,50,50
+sim,P1,sameA,50000,0,50000,50000,rows,50,0,50,50
+sim,P1,sameB,50000,0,50000,50000,rows,50,0,50,50

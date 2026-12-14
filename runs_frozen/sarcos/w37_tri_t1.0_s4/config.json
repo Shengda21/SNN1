@@ -1,0 +1,79 @@
+{
+ "platform": "sarcos",
+ "member_id": "w37_tri_t1.0_s4",
+ "block": "w37",
+ "experiment": "E37",
+ "seed": 4,
+ "family": "tri",
+ "hwhm": 0.25,
+ "peak_normalized": true,
+ "peak": 1.0,
+ "surrogate": "triangular",
+ "width": 0.5,
+ "hwhm_layers": [
+  0.25,
+  0.25,
+  0.25
+ ],
+ "theta3": 1.0,
+ "thr_init": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "membrane_noise": 0.0,
+ "aug_scale": 0.0,
+ "activation": "spike",
+ "detach_reset": false,
+ "stage": "e37",
+ "dm_counterpart": "dm_triangular_s4",
+ "learnable_width": false,
+ "snapshot_cycles": 0,
+ "aug_sigma": 0.0,
+ "aug_family": "none",
+ "dev_sel": "clean",
+ "lr": 0.001,
+ "batch": 512,
+ "max_epochs": 300,
+ "patience": 30,
+ "model_class": "SNNX",
+ "hidden": 128,
+ "surrogate_layers": [
+  [
+   "tri",
+   0.25,
+   true
+  ],
+  [
+   "tri",
+   0.25,
+   true
+  ],
+  [
+   "tri",
+   0.25,
+   true
+  ]
+ ],
+ "layer_params": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "n_params": 54293,
+ "best_epoch": 284,
+ "best_dev": 0.019025178626179695,
+ "train_time_s": 584.5443806648254,
+ "epochs_run": 300,
+ "train_failed": false,
+ "spikes_per_sample_per_layer_dev": [
+  201.0744171142578,
+  282.2601318359375,
+  239.72593688964844
+ ],
+ "local_deriv_mean_first_batch": 0.9699638188660173,
+ "test_nmse_N": 0.016116976737976074,
+ "preds_finite": true,
+ "torch": "2.13.0+cu130",
+ "finished_at": "2026-12-14 20:13:01"
+}

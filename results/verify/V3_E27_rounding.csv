@@ -1,0 +1,3 @@
+setting,cond,candidate,filter,joint,n_seed,n_episode_rows,rmse_err,rmse_vs_true,from_episode_rmse,episode_minus_summary
+a,O1M,B-N,5Hz,all,5,200,1.1249212095084637,1.128764792403713,1.1249212095084637,0.0
+b,O1M,B-N,5Hz,all,5,200,1.3655769660906547,1.373592557448719,1.3655769660906547,0.0

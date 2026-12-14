@@ -301,3 +301,43 @@ PLACE_LABEL = {"L1": "layer 1 only", "L23": "layers 2-3 only", "all": "all layer
 # marker (MK_SPACE), member-family marker (MK) or E18 marker (MK_E18) uses. Drawn in C_E18["mem"] with
 # mec = colour (a stroke marker has no face).
 MK_MEM = "1"
+
+
+# ----------------------------------------------------------------------------- Neurocomputing figures (elsarticle preprint, 12 pt)
+# Appended for nc_fig1_diversity.py ... nc_fig5_bandwidth.py and nc_tables.py; nothing above is changed.
+# The text width of elsarticle [preprint,12pt] is 390 pt = 5.40 in (measured with \the\textwidth). Figures are drawn
+# at full width and inserted without scaling, so the font sizes below are the printed sizes.
+NC_W = 5.40            # in, \textwidth
+NC_FS = 8.5            # axis labels, legends
+NC_FS_TICK = 8.0       # tick labels, direct labels inside panels
+NC_FS_PANEL = 10.0     # panel letters
+NC_PNG = os.environ.get("NC_PNG", str(ROOT / "build" / "png"))
+C_W5 = C["B-A"]        # violet marks the rule W5, which also changes the input (nc_fig1)
+C_FRONT = {"none": "#a8a6a0", "diag": "#eda100", "full": "#2a78d6", "oracle": "#262626"}  # front-ends of nc_fig4
+
+
+def apply_style_nc():
+    """apply_style() with the larger printed sizes of the single-column Neurocomputing layout."""
+    apply_style()
+    mpl.rcParams.update({
+        "font.size": NC_FS, "axes.labelsize": NC_FS, "axes.titlesize": NC_FS,
+        "xtick.labelsize": NC_FS_TICK, "ytick.labelsize": NC_FS_TICK, "legend.fontsize": NC_FS_TICK,
+        "lines.markersize": 4.5, "axes.labelpad": 2.0,
+    })
+
+
+def panel_letter_nc(fig, letter, x_in, y_in, W, H):
+    """Bold '(a)' with its upper-left corner at (x_in, y_in) inches from the lower-left corner of the figure."""
+    fig.text(x_in / W, y_in / H, f"({letter})", fontsize=NC_FS_PANEL, fontweight="bold", ha="left", va="top",
+             color=INK)
+
+
+def savefig_nc(fig, stem):
+    """Write FIG_OUT/<stem>.pdf (vector) and NC_PNG/<stem>.png (600 dpi, for inspection only)."""
+    FIG_OUT.mkdir(parents=True, exist_ok=True)
+    pdf = FIG_OUT / f"{stem}.pdf"
+    fig.savefig(pdf, format="pdf")
+    Path(NC_PNG).mkdir(parents=True, exist_ok=True)
+    png = Path(NC_PNG) / f"{stem}.png"
+    fig.savefig(png, format="png", dpi=600)
+    print("wrote", pdf, png)

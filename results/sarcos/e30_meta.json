@@ -1,0 +1,15 @@
+{
+ "frozen_levels": {
+  "L": 0.25,
+  "M": 0.5,
+  "H": 0.7
+ },
+ "x_std_train_min": 0.12623978956131104,
+ "manifest_sizes": {
+  "train": 35588,
+  "dev": 4448,
+  "cal": 4448
+ },
+ "manifest_test": "official sarcos_inv_test.mat, 4449 rows",
+ "manifest_rows_match_loader": true
+}

@@ -1,0 +1,11 @@
+start sim 20:29:02
+verify/V4/verify_v4.py:110: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  row=dict(platform=platform,family=family,theta=theta,detach=det,loss=float(loss.detach()),derivative_mean=float(deriv.mean()),derivative_min=float(deriv.min()),derivative_max=float(deriv.max()),derivative_error=float((deriv-analytic).abs().max()))
+sim design/repro/inputs done
+sim beta/J done
+saved {'data': 1, 'local': 12, 'inventory': 1, 'members': 30, 'prediction_inputs': 12, 'repro': 30, 'beta': 30, 'paired': 5, 'sensitivity': 10, 'j': 15, 'j_summary': 6, 'clip': 1}
+start sarcos 20:29:19
+sarcos design/repro/inputs done
+sarcos beta/J done
+saved {'data': 2, 'local': 24, 'inventory': 2, 'members': 60, 'prediction_inputs': 24, 'repro': 50, 'beta': 60, 'paired': 10, 'sensitivity': 20, 'j': 30, 'j_summary': 12, 'clip': 2}

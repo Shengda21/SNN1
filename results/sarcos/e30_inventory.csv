@@ -1,0 +1,5 @@
+platform,role,rows
+sarcos,train,35588
+sarcos,dev,4448
+sarcos,cal,4448
+sarcos,test,4449

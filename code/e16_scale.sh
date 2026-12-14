@@ -1,5 +1,5 @@
 #!/bin/bash
-# Wait until the E28 admittance simulation (CPU processes of another agent) has finished,
+# Wait until the E28 admittance simulation (other CPU processes) has finished,
 # then raise the number of E16-E18 training workers to N (default 7) via e16_launch.sh.
 # Only observes other processes (pgrep); never signals them.
 N=${1:-7}

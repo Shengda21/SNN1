@@ -1,0 +1,75 @@
+{
+ "platform": "sim",
+ "member_id": "w37_ste_t0.8_s3",
+ "block": "w37",
+ "experiment": "E37",
+ "seed": 3,
+ "family": "ste",
+ "hwhm": null,
+ "peak_normalized": true,
+ "peak": 1.0,
+ "surrogate": "ste",
+ "width": null,
+ "hwhm_layers": null,
+ "theta3": 0.8,
+ "thr_init": [
+  1.0,
+  1.0,
+  0.8
+ ],
+ "membrane_noise": 0.0,
+ "aug_scale": 0.0,
+ "activation": "spike",
+ "detach_reset": false,
+ "stage": "e37",
+ "dm_counterpart": "dm_ste_s3",
+ "learnable_width": false,
+ "snapshot_cycles": 0,
+ "aug_sigma": 0.0,
+ "aug_family": "none",
+ "dev_sel": "clean",
+ "lr": 0.001,
+ "batch": 512,
+ "max_epochs": 300,
+ "patience": 30,
+ "model_class": "SNNX",
+ "hidden": 128,
+ "surrogate_layers": [
+  [
+   "ste",
+   null,
+   true
+  ],
+  [
+   "ste",
+   null,
+   true
+  ],
+  [
+   "ste",
+   null,
+   true
+  ]
+ ],
+ "layer_params": [
+  null,
+  null,
+  null
+ ],
+ "n_params": 54293,
+ "best_epoch": 7,
+ "best_dev": 0.26756536960601807,
+ "train_time_s": 140.0133194923401,
+ "epochs_run": 38,
+ "train_failed": false,
+ "spikes_per_sample_per_layer_dev": [
+  273.9627990722656,
+  194.91070556640625,
+  127.25389862060547
+ ],
+ "local_deriv_mean_first_batch": 0.19999998807907104,
+ "test_nmse_N": 0.2580994665622711,
+ "preds_finite": true,
+ "torch": "2.13.0+cu130",
+ "finished_at": "2026-12-14 19:44:07"
+}

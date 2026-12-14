@@ -1,0 +1,11 @@
+platform,member,reference,seed,best_dev_new,best_dev_ref,best_epoch_new,best_epoch_ref,epochs_run_new,epochs_run_ref,hist_max_abs_diff,n_common_epochs,state_dict_max_abs_diff,pred_test_N_max_abs_diff,bitwise_identical
+sim,w37_ste_t1.0_s0,dm_ste_s0,0,0.2645198702812195,0.2645198702812195,4,4,35,35,0.0,35,0.0,0.0,True
+sim,w37_ste_t1.0_s1,dm_ste_s1,1,0.26263928413391113,0.26263928413391113,4,4,35,35,0.0,35,0.0,0.0,True
+sim,w37_ste_t1.0_s2,dm_ste_s2,2,0.27178138494491577,0.27178138494491577,7,7,38,38,0.0,38,0.0,0.0,True
+sim,w37_ste_t1.0_s3,dm_ste_s3,3,0.2550681233406067,0.2550681233406067,13,13,44,44,0.0,44,0.0,0.0,True
+sim,w37_ste_t1.0_s4,dm_ste_s4,4,0.2560645639896393,0.2560645639896393,11,11,42,42,0.0,42,0.0,0.0,True
+sim,w37_tri_t1.0_s0,dm_triangular_s0,0,0.05495971068739891,0.05495971068739891,57,57,88,88,0.0,88,0.0,0.0,True
+sim,w37_tri_t1.0_s1,dm_triangular_s1,1,0.059609752148389816,0.059609752148389816,90,90,121,121,0.0,121,0.0,0.0,True
+sim,w37_tri_t1.0_s2,dm_triangular_s2,2,0.05661280080676079,0.05661280080676079,57,57,88,88,0.0,88,0.0,0.0,True
+sim,w37_tri_t1.0_s3,dm_triangular_s3,3,0.05479373410344124,0.05479373410344124,101,101,132,132,0.0,132,0.0,0.0,True
+sim,w37_tri_t1.0_s4,dm_triangular_s4,4,0.05604255571961403,0.05604255571961403,49,49,80,80,0.0,80,0.0,0.0,True
