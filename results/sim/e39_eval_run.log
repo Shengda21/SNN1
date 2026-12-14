@@ -1,0 +1,63 @@
+LOCK_SHA256 ../prereg/e39_lock.md e3d88071f0f0103219057ea631ede9f76dc77358c2c8df35f5ee9e37f034fcae | CODE_SHA256 e39_common.py=7ae530f4fedb07348dffbf0bb0d29191887119b7cb7fd491a99f71cdc955b240 e39_front.py=c356472b3283c8f930e4005ade5c81f8d994571c9dcb4e332829e1c81241b7fc e39_labelfree.py=68fdf8dfab077c9b4c1ae67db4a49af56c86455e765c17a5737069970661b956 e39_spectral.py=730358c322b138ec259aa33440ec2e5928b516c6812cb60ab4f32bc3d2e6adba e39_judge.py=535ca540e74c040ee59d5436ad5babf89c06c4667e937273bed199eadd952838 e39_gen_data.py=21192f1d8554810f9b7d9181ddd55917343127e652af0a12e1db352163335022 e39_eval.sh=75f887205523918c560ffb41ce0efc5ffe7f73f3a5f5ccd2861a79c05b48e43a 
+LOCKED_ARTIFACTS e39_k.json=e64a1663476a87e26c826276485405da89d8cbe094f880dcab77247a128e7b05 e39_front_locked.npz=47f8bfa3f99c52b2550fee7b992132d0d778609a40a60a835e31d67eebf692d5 e39_lf_locked.npz=7763453250e06fea8580c56578158c1f442cab7848d88fe69b0d300cc1800ee9 e39_spec_predictions.csv=22b3e813d39c26b7062fcd2be6c5bfcf886088f90578a4b92377e19d4f7b4ead e36_locked.npz=72afdca2f3abfa121f97bcab85f74b04c21d53b8d95d988adf75ea786d768da9 
+DATA test_N.npz=e4cd3b5fd45d224dd668772ec99ed98bd7d9e2eddbe008380ed9b8c13f4bce09 test_P1.npz=5860256e8e88b03ab3ff8f2994e31f34ccc820aada488067b44f6c952f48edc6 e39_sim_traj_audit.json=9261545f6f56972c1d1eea132d4f06a0b20b5d98a91ced7db7deca4a3093e1c6 
+START 2026-12-15 00:03:54 CST
+audit ok: min sup distance 0.5870490847363262
+[e39] seed 0 done 15s
+[e39] seed 1 done 25s
+[e39] seed 2 done 35s
+[e39] seed 3 done 45s
+[e39] seed 4 done 55s
+E39_FRONT_EVAL_E39_DONE 55.174243450164795
+E39_FRONT_SUMMARY_DONE e39
+[e39] seed 0 done 3s
+[e39] seed 1 done 4s
+[e39] seed 2 done 5s
+[e39] seed 3 done 5s
+[e39] seed 4 done 6s
+E39_LF_EVAL_E39_DONE 6.277679443359375
+E39_LF_SUMMARY_DONE e39
+[e39] seed 0 done 12s
+[e39] seed 1 done 20s
+[e39] seed 2 done 27s
+[e39] seed 3 done 34s
+[e39] seed 4 done 41s
+               pair metric  f_measured  meas_boot_lo  meas_boot_hi  pred_f_spec  pred_f_cont  pred_f_disc  pred_f_emp  f_spec_on_test_residuals_diag    diff_5   diff_40
+0              main   phys   16.831185     11.854270     23.135017    19.201825    17.462168    19.619422   19.388336                      16.976560  0.465043 -0.358648
+6              main   nmse   14.848722     12.377930     17.513345    18.633774    17.562325    19.763053   18.563793                      14.947383  0.053755 -0.080147
+12         W1_vs_W0   phys   30.616296     21.249875     45.758510    29.959181    27.659539    42.296278   30.744544                      31.420776  0.381615 -0.042671
+18         W1_vs_W0   nmse   22.450573     17.998066     28.543573    26.405099    25.813197    35.962159   26.636888                      22.122081  0.051670 -0.027907
+24         W5_vs_W1   phys    8.992704      1.893917     18.848535    12.754946    10.986622    11.457020   12.694001                       8.877576  0.083428 -0.315977
+30         W5_vs_W1   nmse    5.866099      1.742957     10.828059     9.765514     8.293016     8.488685    9.422157                       6.353424  0.002085 -0.052240
+36          sup2_DM   phys   18.839706     13.488755     26.763451    19.775511    19.981093    23.480198   20.200176                      19.524353  0.144696 -0.070701
+42          sup2_DM   nmse   20.880740     16.006973     27.278265    26.443792    26.721811    38.816146   26.437312                      20.850934  0.020883 -0.013714
+48  sup3_est_vs_MLP   phys   14.837887     11.163535     18.892728    16.141824    15.340985    16.727910   16.174347                      15.002841  0.549830 -0.526943
+54  sup3_est_vs_MLP   nmse   13.166213     11.051129     15.479392    15.471713    15.388390    16.789715   15.421464                      13.204314  0.069475 -0.135858
+E39_SPEC_E39_DONE
+rule                                                             item  primary  pass         value                                                                                                                                                            detail
+ C-1                                                    P1 S2d-S1 D-S     True  True  4.057254e-03                                                           S2d-S1 0.004057 [0.000929,0.008641] contains0=False; S2d-S2 -0.001629 [-0.002340,-0.000942] below0=True
+C-1b                                         P1 no harm beyond S0 D-S    False  True -4.264813e-07                                                                                                             S2d-S1 0.004057 vs S0-S1 0.004058 (+0.0005 allowance)
+ C-1                                                    P1 S2d-S1 D-M     True  True  1.386813e-03                                                           S2d-S1 0.001387 [-0.000934,0.004818] contains0=True; S2d-S2 -0.002697 [-0.003626,-0.001693] below0=True
+C-1b                                         P1 no harm beyond S0 D-M    False  True  1.103429e-06                                                                                                             S2d-S1 0.001387 vs S0-S1 0.001386 (+0.0005 allowance)
+ C-1                                             P1 both dictionaries     True  True           NaN                                                                                                                                     pass if both D-S and D-M pass
+ C-2                                                      O1-M W5 D-S     True  True  2.079667e-05                          full_diff-full -0.006491 [-0.010032,-0.003150]; full_diff-oracle 0.000021 [-0.000021,0.000064]; full-oracle 0.006512 [0.003151,0.010066]
+ C-2                                                      O1-M W5 D-M     True  True -6.584261e-06                         full_diff-full -0.006250 [-0.009766,-0.002898]; full_diff-oracle -0.000007 [-0.000049,0.000033]; full-oracle 0.006243 [0.002881,0.009780]
+ C-2                                        O1-M W5 both dictionaries     True  True           NaN                                                                                                                                     pass if both D-S and D-M pass
+ C-3                                                  O1-M S2d-S1 D-S    False  True  3.990595e-05                                                                                                                                     0.000040 [-0.000008,0.000085]
+ C-3                                                  O1-M S2d-S1 D-M    False False  5.659245e-05                                                                                                                                      0.000057 [0.000002,0.000108]
+ B-1                                                        main phys     True False  2.370640e+00  measured 16.831 [11.854,23.135]; spec 19.202 (err +2.371; boot [14.656,25.234], measured inside=True); cont 17.462 (err +0.631); disc err +2.788; emp err +2.557
+ B-1                                                        main nmse     True False  3.785052e+00 measured 14.849 [12.378,17.513]; spec 18.634 (err +3.785; boot [15.791,22.107], measured inside=False); cont 17.562 (err +2.714); disc err +4.914; emp err +3.715
+ B-2                                                    W1_vs_W0 phys    False  True -6.571154e-01 measured 30.616 [21.250,45.759]; spec 29.959 (err -0.657; boot [23.086,41.195], measured inside=True); cont 27.660 (err -2.957); disc err +11.680; emp err +0.128
+ B-2                                                    W1_vs_W0 nmse    False False  3.954526e+00 measured 22.451 [17.998,28.544]; spec 26.405 (err +3.955; boot [22.061,32.069], measured inside=True); cont 25.813 (err +3.363); disc err +13.512; emp err +4.186
+ B-2                                                    W5_vs_W1 phys    False False  3.762242e+00     measured 8.993 [1.894,18.849]; spec 12.755 (err +3.762; boot [6.152,20.304], measured inside=True); cont 10.987 (err +1.994); disc err +2.464; emp err +3.701
+ B-2                                                    W5_vs_W1 nmse    False False  3.899415e+00       measured 5.866 [1.743,10.828]; spec 9.766 (err +3.899; boot [4.684,15.275], measured inside=True); cont 8.293 (err +2.427); disc err +2.623; emp err +3.556
+ B-1                                           main pair both metrics     True False           NaN                                                                                                                  pass if |err_spec| < |err_cont| in phys and nmse
+ B-3                                main 5/40 Hz sign reversal (phys)    False  True  4.650433e-01                                                                               5 Hz +0.4650 [+0.2994,+0.6324] (5/5 pos); 40 Hz -0.3586 [-0.5031,-0.2176] (0/5 pos)
+ E-1                                 pr21_0.50 J1(STE)-J1(new_m0) > 0     True False -1.248598e-03                                                                                                                       -0.001249 [-0.002046,-0.000506] seeds_pos 0
+ E-2                pr21_0.50 Delta_W1 > 0 (SARCOS-like residual gap)    False False -3.090431e-03                                                                                                                                   -0.003090 [-0.004554,-0.001561]
+ E-3 pr21_0.50 Delta_diag-Delta_full > 0 and Delta_full CI contains 0    False False  1.990185e-03                                                                    Delta_diag-Delta_full 0.001990 [0.001227,0.002795]; Delta_full -0.002933 [-0.004457,-0.001626]
+ E-1                                 pr21_0.70 J1(STE)-J1(new_m0) > 0     True False  1.036058e-03                                                                                                                         0.001036 [-0.000166,0.002453] seeds_pos 5
+ E-2                pr21_0.70 Delta_W1 > 0 (SARCOS-like residual gap)    False False -6.388242e-04                                                                                                                                    -0.000639 [-0.002400,0.001354]
+ E-3 pr21_0.70 Delta_diag-Delta_full > 0 and Delta_full CI contains 0    False False  4.472808e-03                                                                    Delta_diag-Delta_full 0.004473 [0.002816,0.006391]; Delta_full -0.002047 [-0.003702,-0.000717]
+END 2026-12-15 00:06:06 CST
+E39_EVAL_DONE

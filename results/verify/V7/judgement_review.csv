@@ -1,0 +1,25 @@
+test,rule,item,primary,pass,value,detail,recomputed_pass,_merge,agreement
+e39,B-1,main nmse,True,False,3.785052154630353,"measured 14.849 [12.378,17.513]; spec 18.634 (err +3.785; boot [15.791,22.107], measured inside=False); cont 17.562 (err +2.714); disc err +4.914; emp err +3.715",False,both,True
+e39,B-1,main pair both metrics,True,False,,pass if |err_spec| < |err_cont| in phys and nmse,False,both,True
+e39,B-1,main phys,True,False,2.3706402550752976,"measured 16.831 [11.854,23.135]; spec 19.202 (err +2.371; boot [14.656,25.234], measured inside=True); cont 17.462 (err +0.631); disc err +2.788; emp err +2.557",False,both,True
+e39,B-2,W1_vs_W0 nmse,False,False,3.9545260110128417,"measured 22.451 [17.998,28.544]; spec 26.405 (err +3.955; boot [22.061,32.069], measured inside=True); cont 25.813 (err +3.363); disc err +13.512; emp err +4.186",False,both,True
+e39,B-2,W1_vs_W0 phys,False,True,-0.6571154418252263,"measured 30.616 [21.250,45.759]; spec 29.959 (err -0.657; boot [23.086,41.195], measured inside=True); cont 27.660 (err -2.957); disc err +11.680; emp err +0.128",True,both,True
+e39,B-2,W5_vs_W1 nmse,False,False,3.899414825408337,"measured 5.866 [1.743,10.828]; spec 9.766 (err +3.899; boot [4.684,15.275], measured inside=True); cont 8.293 (err +2.427); disc err +2.623; emp err +3.556",False,both,True
+e39,B-2,W5_vs_W1 phys,False,False,3.762242417682968,"measured 8.993 [1.894,18.849]; spec 12.755 (err +3.762; boot [6.152,20.304], measured inside=True); cont 10.987 (err +1.994); disc err +2.464; emp err +3.701",False,both,True
+e39,B-3,main 5/40 Hz sign reversal (phys),False,True,0.4650432563081539,"5 Hz +0.4650 [+0.2994,+0.6324] (5/5 pos); 40 Hz -0.3586 [-0.5031,-0.2176] (0/5 pos)",True,both,True
+e39,C-1,P1 S2d-S1 D-M,True,True,0.0013868133212579,"S2d-S1 0.001387 [-0.000934,0.004818] contains0=True; S2d-S2 -0.002697 [-0.003626,-0.001693] below0=True",True,both,True
+e39,C-1,P1 S2d-S1 D-S,True,True,0.0040572544610229,"S2d-S1 0.004057 [0.000929,0.008641] contains0=False; S2d-S2 -0.001629 [-0.002340,-0.000942] below0=True",True,both,True
+e39,C-1,P1 both dictionaries,True,True,,pass if both D-S and D-M pass,True,both,True
+e39,C-1b,P1 no harm beyond S0 D-M,False,True,1.1034293785001145e-06,S2d-S1 0.001387 vs S0-S1 0.001386 (+0.0005 allowance),True,both,True
+e39,C-1b,P1 no harm beyond S0 D-S,False,True,-4.26481335899509e-07,S2d-S1 0.004057 vs S0-S1 0.004058 (+0.0005 allowance),True,both,True
+e39,C-2,O1-M W5 D-M,True,True,-6.584260768781879e-06,"full_diff-full -0.006250 [-0.009766,-0.002898]; full_diff-oracle -0.000007 [-0.000049,0.000033]; full-oracle 0.006243 [0.002881,0.009780]",True,both,True
+e39,C-2,O1-M W5 D-S,True,True,2.07966651333026e-05,"full_diff-full -0.006491 [-0.010032,-0.003150]; full_diff-oracle 0.000021 [-0.000021,0.000064]; full-oracle 0.006512 [0.003151,0.010066]",True,both,True
+e39,C-2,O1-M W5 both dictionaries,True,True,,pass if both D-S and D-M pass,True,both,True
+e39,C-3,O1-M S2d-S1 D-M,False,False,5.659244613752861e-05,"0.000057 [0.000002,0.000108]",False,both,True
+e39,C-3,O1-M S2d-S1 D-S,False,True,3.990595379419649e-05,"0.000040 [-0.000008,0.000085]",True,both,True
+e39,E-1,pr21_0.50 J1(STE)-J1(new_m0) > 0,True,False,-0.0012485979598327,"-0.001249 [-0.002046,-0.000506] seeds_pos 0",False,both,True
+e39,E-1,pr21_0.70 J1(STE)-J1(new_m0) > 0,True,False,0.0010360581253346,"0.001036 [-0.000166,0.002453] seeds_pos 5",False,both,True
+e39,E-2,pr21_0.50 Delta_W1 > 0 (SARCOS-like residual gap),False,False,-0.0030904306150055,"-0.003090 [-0.004554,-0.001561]",False,both,True
+e39,E-2,pr21_0.70 Delta_W1 > 0 (SARCOS-like residual gap),False,False,-0.000638824152015,"-0.000639 [-0.002400,0.001354]",False,both,True
+e39,E-3,pr21_0.50 Delta_diag-Delta_full > 0 and Delta_full CI contains 0,False,False,0.0019901853834903,"Delta_diag-Delta_full 0.001990 [0.001227,0.002795]; Delta_full -0.002933 [-0.004457,-0.001626]",False,both,True
+e39,E-3,pr21_0.70 Delta_diag-Delta_full > 0 and Delta_full CI contains 0,False,False,0.0044728075318274,"Delta_diag-Delta_full 0.004473 [0.002816,0.006391]; Delta_full -0.002047 [-0.003702,-0.000717]",False,both,True

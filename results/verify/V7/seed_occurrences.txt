@@ -1,0 +1,12 @@
+code/e39_gen_data.py:4:KP/KD, 1 kHz physics, 100 Hz recording, 10 s), only with the fresh trajectory seed E39_TRAJ_SEED = 71001.
+code/e39_gen_data.py:13:    file), and the E39 closed-loop references of the other E39 part (seed 85001, 30): parameter sha256 (A, f, ph, c),
+code/e39_gen_data.py:35:E39CL_REF_SEED, E39CL_N = 85001, 30
+code/e39cl_holdout.env:3:HO_REF_SEED=85001
+code/e39cl_holdout.env:4:HO_NOISE_SEED=85101
+code/e39cl_seed_audit.py:4:E39 open-loop test references of the other E39 part, seed 71001).
+code/e39cl_seed_audit.py:7:python e39cl_seed_audit.py --xml_dir ../mujoco_menagerie/franka_emika_panda --ref_seed 85001 --noise_seed 85101 --out ../results/sim/e39cl_seed_audit.json
+code/e39cl_seed_audit.py:20:E38 = {"e38_test": (70001, 40), "e39_openloop_test": (71001, 40)}   # E38 test refs; E39 open-loop refs of the other E39 part
+code/e39_common.py:43:E39_TRAJ_SEED = 71001
+code/e39_common.py:44:E39_NOISE_SEED = 71101
+code/e39_front.py:19:  e39   E39 hold-out (e39_common; seeds 71001/71101)                       confirmation, run once after the lock
+code/e39_spectral.py:21:Stage e39: the same measurement on the E39 hold-out (trajectory seed 71001, noise seed 71101) against the locked

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Regenerate the figures and tables of the Neurocomputing version from the result files in results/:
 # main-text Figs. 1-5 (nc_fig1_diversity.py ... nc_fig5_bandwidth.py), main Tables 1-3 (nc_tables.py), and the
-# tables of the supplementary material (nc_supp_tables.py, which runs nc_supp_tables_f1.py ... f8.py; they cover
-# E30-E38).
+# tables of the supplementary material (nc_supp_tables.py, which runs nc_supp_tables_f1.py ... f11.py; they cover
+# E30-E39).
 #   bash code/figures/make_all_nc.sh
 # Run from any directory. Vector PDFs go to build/fig/ (plus 600-dpi PNG previews in build/png/), LaTeX tables to
 # build/tables/ at the repository root (SNN29_ROOT overrides the root; NC_PNG=<dir> moves the PNG previews).

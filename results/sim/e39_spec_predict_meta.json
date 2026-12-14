@@ -1,0 +1,19 @@
+{
+ "selfcheck_vs_e36_predset_risks": {
+  "max_rel_diff_r10_phys": 1.2315378185131062e-06,
+  "max_rel_diff_r25_phys": 1.3876667489352634e-06,
+  "max_rel_diff_r10_nmse": 9.397443101760586e-08,
+  "max_rel_diff_r25_nmse": 1.130872111435575e-07
+ },
+ "welch": {
+  "fs": 100.0,
+  "window": "hann",
+  "nperseg": 256,
+  "noverlap": 128,
+  "detrend": false,
+  "scaling": "density",
+  "return_onesided": true
+ },
+ "spec_start": 100,
+ "created": "2026-12-14 23:56:36"
+}

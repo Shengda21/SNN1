@@ -1,0 +1,8 @@
+{
+  "failure_flag_mismatches": 0,
+  "final_drift_signed_reconstruction_max_abs": 0.0,
+  "km_rmst_mean_max_abs": 4.440892098500626e-15,
+  "km_max_abs": 0.020000000000000018,
+  "decimated_trace_checks": 3716,
+  "decimated_trace_failures": 0
+}

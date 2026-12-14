@@ -1,0 +1,25 @@
+test,rule,item,primary,pass,value,detail
+orig,C-1,P1 S2d-S1 D-S,True,True,0.0044863089817786,"S2d-S1 0.004486 [0.001498,0.008335] contains0=False; S2d-S2 -0.001844 [-0.002549,-0.001173] below0=True"
+orig,C-1b,P1 no harm beyond S0 D-S,False,True,-1.2991937533004747e-06,S2d-S1 0.004486 vs S0-S1 0.004488 (+0.0005 allowance)
+orig,C-1,P1 S2d-S1 D-M,True,True,0.0018938890641356,"S2d-S1 0.001894 [-0.000037,0.005036] contains0=True; S2d-S2 -0.002782 [-0.003572,-0.001843] below0=True"
+orig,C-1b,P1 no harm beyond S0 D-M,False,True,-4.1621986870011424e-07,S2d-S1 0.001894 vs S0-S1 0.001894 (+0.0005 allowance)
+orig,C-1,P1 both dictionaries,True,True,,pass if both D-S and D-M pass
+orig,C-2,O1-M W5 D-S,True,True,3.658100319252249e-05,"full_diff-full -0.007320 [-0.010122,-0.004626]; full_diff-oracle 0.000037 [-0.000020,0.000095]; full-oracle 0.007357 [0.004661,0.010172]"
+orig,C-2,O1-M W5 D-M,True,True,3.860239105751037e-05,"full_diff-full -0.007277 [-0.010154,-0.004587]; full_diff-oracle 0.000039 [-0.000018,0.000098]; full-oracle 0.007316 [0.004628,0.010196]"
+orig,C-2,O1-M W5 both dictionaries,True,True,,pass if both D-S and D-M pass
+orig,C-3,O1-M S2d-S1 D-S,False,True,4.7886126956281664e-05,"0.000048 [-0.000000,0.000096]"
+orig,C-3,O1-M S2d-S1 D-M,False,False,6.102142781559072e-05,"0.000061 [0.000003,0.000116]"
+orig,B-1,main phys,True,False,2.9442898071189525,"measured 16.258 [11.422,23.066]; spec 19.202 (err +2.944; boot [14.656,25.234], measured inside=True); cont 17.462 (err +1.205); disc err +3.362; emp err +3.131"
+orig,B-1,main nmse,True,False,4.3747207722498125,"measured 14.259 [11.276,18.104]; spec 18.634 (err +4.375; boot [15.791,22.107], measured inside=False); cont 17.562 (err +3.303); disc err +5.504; emp err +4.305"
+orig,B-2,W1_vs_W0 phys,False,False,3.557593379588696,"measured 26.402 [19.197,38.215]; spec 29.959 (err +3.558; boot [23.086,41.195], measured inside=True); cont 27.660 (err +1.258); disc err +15.895; emp err +4.343"
+orig,B-2,W1_vs_W0 nmse,False,False,5.232933570908255,"measured 21.172 [17.094,26.313]; spec 26.405 (err +5.233; boot [22.061,32.069], measured inside=False); cont 25.813 (err +4.641); disc err +14.790; emp err +5.465"
+orig,B-2,W5_vs_W1 phys,False,False,2.845263128407362,"measured 9.910 [2.858,19.870]; spec 12.755 (err +2.845; boot [6.152,20.304], measured inside=True); cont 10.987 (err +1.077); disc err +1.547; emp err +2.784"
+orig,B-2,W5_vs_W1 nmse,False,False,3.983485072711728,"measured 5.782 [1.499,12.017]; spec 9.766 (err +3.983; boot [4.684,15.275], measured inside=True); cont 8.293 (err +2.511); disc err +2.707; emp err +3.640"
+orig,B-1,main pair both metrics,True,False,,pass if |err_spec| < |err_cont| in phys and nmse
+orig,B-3,main 5/40 Hz sign reversal (phys),False,True,0.4506957277863317,"5 Hz +0.4507 [+0.2895,+0.6264] (5/5 pos); 40 Hz -0.3754 [-0.5242,-0.2184] (0/5 pos)"
+orig,E-1,pr21_0.50 J1(STE)-J1(new_m0) > 0,True,False,-0.0012257082750729,"-0.001226 [-0.001943,-0.000500] seeds_pos 0"
+orig,E-2,pr21_0.50 Delta_W1 > 0 (SARCOS-like residual gap),False,False,-0.002787912885468,"-0.002788 [-0.004344,-0.001074]"
+orig,E-3,pr21_0.50 Delta_diag-Delta_full > 0 and Delta_full CI contains 0,False,False,0.0014110834247471,"Delta_diag-Delta_full 0.001411 [0.000348,0.002457]; Delta_full -0.002547 [-0.004749,-0.000378]"
+orig,E-1,pr21_0.70 J1(STE)-J1(new_m0) > 0,True,False,0.0008823161678721,"0.000882 [-0.000451,0.002299] seeds_pos 4"
+orig,E-2,pr21_0.70 Delta_W1 > 0 (SARCOS-like residual gap),False,False,-0.0008446157709321,"-0.000845 [-0.002545,0.000930]"
+orig,E-3,pr21_0.70 Delta_diag-Delta_full > 0 and Delta_full CI contains 0,False,False,0.0033856663897313,"Delta_diag-Delta_full 0.003386 [0.001524,0.005336]; Delta_full -0.002067 [-0.004336,-0.000007]"

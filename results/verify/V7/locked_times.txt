@@ -1,0 +1,5 @@
+results/sim/e39_front_locked.npz 2026-12-14 23:13:41.910418452 +0800
+results/sim/e39_lf_locked.npz 2026-12-14 23:54:49.044974626 +0800
+results/sim/e39_spec_predictions.csv 2026-12-14 23:56:36.217742702 +0800
+prereg/e39_lock.md 2026-12-15 00:03:53.546389621 +0800
+prereg/e39cl_lock.md 2026-12-15 00:12:15.978486480 +0800
